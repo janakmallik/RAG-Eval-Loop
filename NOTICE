@@ -1,0 +1,17 @@
+RAG-Eval-Loop includes third-party content in the corpus/ directory.
+
+1. FastAPI documentation (corpus/fastapi-docs-0.115.0, corpus/fastapi-docs-0.165.0)
+   Source: https://github.com/fastapi/fastapi
+   License: MIT
+   Copyright (c) 2018-present Sebastián Ramírez and FastAPI contributors
+   Redistributed under MIT terms; original license text preserved at:
+   https://github.com/fastapi/fastapi/blob/master/LICENSE
+
+2. FastAPI GitHub Discussions (corpus/discussions.jsonl)
+   Source: https://github.com/fastapi/fastapi/discussions
+   License: GitHub Terms of Service (user-generated content, publicly visible)
+   Excerpts reproduced for research/evaluation purposes under fair use.
+   Discussion URLs preserved in each record for attribution.
+
+The MIT license in LICENSE applies only to original code in this repository.
+It does not relicense third-party corpus content.
