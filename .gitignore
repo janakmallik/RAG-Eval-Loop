@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 corpus/raw-discussions/
 Terminal_Log.md
+*.log
+.env.local
+corpus/chunks.jsonl
