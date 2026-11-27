@@ -1,12 +1,10 @@
-# Core dependencies actually used so far
-python-dotenv==1.0.1
-
-# Will be added in Week 2-3 as they're actually used (do not pin yet):
-# tiktoken
-# qdrant-client
-# rank-bm25
-# openai
-# cohere
-# fastapi
-# uvicorn
-# langfuse
+# Runtime deps for RAG-Eval-Loop
+# Currently empty: src/export_discussions.py uses stdlib only.
+# Add packages here as they are actually used (pin exact versions):
+#   tiktoken==...      (chunking, Week 2)
+#   qdrant-client==... (vector store, Week 2)
+#   rank-bm25==...     (sparse retrieval, Week 2)
+#   openai==...        (embeddings + generation, Week 2-3)
+#   cohere==...        (reranker, Week 2)
+#   fastapi==...       (API, Week 3)
+#   uvicorn==...       (API server, Week 3)
