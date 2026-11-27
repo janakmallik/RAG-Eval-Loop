@@ -1,0 +1,12 @@
+# Core dependencies actually used so far
+python-dotenv==1.0.1
+
+# Will be added in Week 2-3 as they're actually used (do not pin yet):
+# tiktoken
+# qdrant-client
+# rank-bm25
+# openai
+# cohere
+# fastapi
+# uvicorn
+# langfuse
