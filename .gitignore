@@ -1,0 +1,7 @@
+.env
+*.tar.gz
+__pycache__/
+*.pyc
+.venv/
+corpus/raw-discussions/
+Terminal_Log.md
