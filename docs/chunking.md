@@ -237,3 +237,14 @@ Candidate v2 improvements:
 - `corpus/SPEC.md` — corpus specification
 - `corpus/chunking_config.json` — actual config used for the current `chunks.jsonl`
 - `src/chunk.py` — implementation
+### Tab-block prose loss (v1, documented)
+
+FastAPI docs use MkDocs tab blocks (`//// tab | Python 3.9+`). The v1 regex parser cannot fully handle the nested fence structure: prose between tab fences is merged with fence markers, and fence openings with trailing attributes (` ```Python hl_lines="8-11" `) are parsed as fence closes.
+
+**Impact:** retrieval recall on tab-heavy docs is likely lower than on prose-only docs.
+
+**Diagnosis:** `parse_markdown_blocks` on `tutorial/dependencies/index.md` yields 21 fence-soup blocks (block 0 body begins ` ``` \n\n////\n\n//// tab | Python 3.9+ `).
+
+**Deferred fix:** chunking v2 should use a proper markdown parser (`markdown-it-py` with MkDocs plugins) rather than regex. Attempted regex patch (relax fence-open, drop marker-only fences, strip admonitions, strip anchors) regressed block output 21→3 on the test file; reverted rather than shipping a lossy parser.
+
+**Decision:** freeze v1 with this limitation. Evaluate on the golden set first. If recall is unacceptably low (<0.60), that's concrete evidence to invest in v2 — and a documented ablation showing why.
