@@ -71,3 +71,15 @@ A lightweight log of decisions made while building RAG-Eval-Loop. Format: date, 
 **Alternatives:** Stub workflow that fails deliberately (rejected: a red CI badge is evidence of nothing).
 
 **Rationale:** Green CI is evidence the eval gate works. A placeholder that fails is noise and unprofessional.
+
+---
+
+## 2026-11-28 — Chunking v1 uses fallback parser for 89 docs
+
+**Decision:** When `parse_markdown_blocks` returns 0 blocks for a doc, fall back to naive blank-line splitting (loses heading hierarchy).
+
+**Why:** v0.165.0 docs use MkDocs directives (`{* ... *}`, `/// note`) that the heading-aware parser doesn't recognize. 89/303 doc files hit the fallback.
+
+**Known limitation:** These chunks have `heading=""`. Retrieval quality for them may be lower. Acceptable for v1; fix in a chunking ablation later if evaluation shows it matters.
+
+**Data:** v0.115.0=526 chunks, v0.165.0=316 chunks, discussions=581 chunks, total=1423.

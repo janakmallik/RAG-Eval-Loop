@@ -1,0 +1,7 @@
+{
+  "tokenizer": "cl100k_base",
+  "target_tokens": 400,
+  "overlap_tokens": 40,
+  "hard_max_tokens": 1200,
+  "chunking_version": "v1"
+}
