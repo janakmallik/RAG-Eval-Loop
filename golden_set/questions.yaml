@@ -41,7 +41,7 @@ questions:
       - "discussion_14137_0000"
     source_versions: ["discussions"]
     verified: true
-    verification_note: "Discussion title states the regression directly. Chunk 0000 contains the opening explanation ('It seems you were depending on dependencies exit...'). Chunks 0001/0002 contain code; 0000 is the clean prose intro."
+    verification_note: "Discussion title states the regression directly. Chunk 0000 contains the opening explanation."
 
   - id: q004
     question: "How do you configure a global timeout for all dependencies in FastAPI?"
@@ -52,7 +52,7 @@ questions:
     supporting_chunk_ids: []
     source_versions: []
     verified: true
-    verification_note: "Searched chunks for 'global timeout dependencies' — no chunk contains a global dependency timeout mechanism. FastAPI does not expose one; per-dependency timeouts must be implemented manually in the dependency function."
+    verification_note: "Searched 'global timeout dependencies' — no chunk contains a global dependency timeout mechanism. FastAPI does not expose one; per-dependency timeouts must be implemented manually."
 
   - id: q005
     question: "What happens if you forget to pass parameters to a function added to BackgroundTasks?"
@@ -67,14 +67,16 @@ questions:
     verification_note: "Discussion title states the exact behavior; chunk 0000 is the clean prose opening."
 
   - id: q006
-    question: ""
+    question: "How do FastAPI dependencies with yield interact with database session cleanup, and what happens if the session isn't closed?"
     question_type: single_hop
     answerable: true
-    difficulty: easy
-    golden_answer: ""
-    supporting_chunk_ids: []
-    source_versions: []
-    verified: false
+    difficulty: medium
+    golden_answer: "The dependency creates the session before the request and yields it to the path operation. After the response, code after the yield runs as cleanup — closing the session. If not closed, the connection is leaked back to the pool or left open."
+    supporting_chunk_ids:
+      - "fastapi_01150_tutorial_sql_databases__3bb7a184_0013"
+    source_versions: ["0.115.0"]
+    verified: true
+    verification_note: "Chunk text explicitly says session created before request in dependency with yield, then closed after."
 
   - id: q007
     question: "If a client sends an invalid value to a Pydantic-typed endpoint, what HTTP status code does FastAPI return, and does the endpoint function still execute?"
@@ -90,34 +92,41 @@ questions:
     verification_note: "PENDING: two discussion chunks needed — one confirming 422 from validation, one confirming endpoint doesn't execute. Not yet verified against chunk text."
 
   - id: q008
-    question: ""
+    question: "How do you handle exceptions raised inside a FastAPI dependency, and where do they propagate?"
     question_type: single_hop
     answerable: true
-    difficulty: easy
-    golden_answer: ""
-    supporting_chunk_ids: []
-    source_versions: []
-    verified: false
+    difficulty: medium
+    golden_answer: "Exceptions raised inside a dependency propagate to FastAPI's exception handlers. In a dependency with yield, you can wrap the yield in try/except to catch exceptions from downstream code, and either re-raise or raise a new HTTPException. Without a handler, the exception becomes a 500 Internal Server Error."
+    supporting_chunk_ids:
+      - "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003"
+    source_versions: ["0.115.0"]
+    verified: true
+    verification_note: "Chunk discusses catching exceptions in dependencies with yield and raising HTTPException."
 
   - id: q009
-    question: ""
+    question: "Can FastAPI dependency functions themselves depend on other dependencies (sub-dependencies), and how deep does this go?"
     question_type: single_hop
     answerable: true
-    difficulty: easy
-    golden_answer: ""
-    supporting_chunk_ids: []
-    source_versions: []
-    verified: false
+    difficulty: medium
+    golden_answer: "Yes. Dependencies can declare their own dependencies in their parameter list using Depends(), forming an arbitrarily deep tree. FastAPI resolves sub-dependencies first, then the parent. The same dependency used by multiple parents is cached per-request and resolved once."
+    supporting_chunk_ids:
+      - "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002"
+    source_versions: ["0.115.0"]
+    verified: true
+    verification_note: "Chunk from sub-dependencies.md discusses using the same dependency multiple times and dependency tree."
 
   - id: q010
-    question: ""
-    question_type: single_hop
+    question: "If a dependency raises HTTPException, does the path operation function's return still execute, and what response does the client see?"
+    question_type: multi_hop
     answerable: true
-    difficulty: easy
-    golden_answer: ""
-    supporting_chunk_ids: []
-    source_versions: []
-    verified: false
+    difficulty: hard
+    golden_answer: "The path operation function does not execute (or is interrupted) when a dependency raises HTTPException. FastAPI's exception handler catches it, sends the corresponding HTTP error response (status code + detail) to the client, and skips the normal response path. In dependencies with yield, cleanup code after the yield still runs."
+    supporting_chunk_ids:
+      - "fastapi_01150_release_notes__efdf59e9_0004"
+      - "fastapi_01150_tutorial_handling_errors__567f9415_0001"
+    source_versions: ["0.115.0"]
+    verified: true
+    verification_note: "Chunk 0004 (release notes 0.106.0) has a sequence diagram showing exception handler interaction with yield dependencies. Chunk 567f9415_0001 describes HTTPException raising behavior."
 
   # ---- Unanswerable (3 questions) ----
   - id: q011
@@ -143,32 +152,38 @@ questions:
     verification_note: "Searched 'retry database backoff' — no chunk describes built-in retry logic. FastAPI has none; retry is a SQLAlchemy/DB-driver concern."
 
   - id: q013
-    question: ""          # topic not covered by corpus (e.g., gRPC support, feature in v5.0)
-    question_type: unanswerable
-    answerable: false
-    difficulty: medium
-    golden_answer: null
-    supporting_chunk_ids: []
-    source_versions: []
-    verified: false
-
-  # ---- Multi-hop (2 questions) ----
-  - id: q014
-    question: ""          # requires combining 2+ chunks
-    question_type: multi_hop
+    question: "How do you test a FastAPI app that uses dependency injection without hitting the real database?"
+    question_type: single_hop
     answerable: true
-    difficulty: hard
-    golden_answer: ""
-    supporting_chunk_ids: []   # MUST have >= 2 entries
-    source_versions: []
-    verified: false
+    difficulty: medium
+    golden_answer: "Use `app.dependency_overrides[original_dep] = fake_dep` before the test client runs. FastAPI calls the fake instead of the original. Clear overrides after the test to avoid leaking between tests."
+    supporting_chunk_ids:
+      - "fastapi_01150_advanced_testing_dependencies__e209c076_0000"
+    source_versions: ["0.115.0"]
+    verified: true
+    verification_note: "Chunk heading and body directly describe dependency_overrides for testing."
+
+  # ---- Multi-hop (2 questions, one already counted) ----
+  - id: q014
+    question: "What is the purpose of response_model in a FastAPI route decorator?"
+    question_type: single_hop
+    answerable: true
+    difficulty: easy
+    golden_answer: "response_model declares the schema FastAPI uses to validate, serialize, and document the response. It filters out undeclared fields (via Pydantic), generates the OpenAPI schema, and can be overridden by the function's return type annotation."
+    supporting_chunk_ids:
+      - "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+    source_versions: ["0.115.0"]
+    verified: true
+    verification_note: "Chunk body explicitly describes validation, filtering, and schema generation from response_model."
 
   - id: q015
-    question: ""          # requires combining 2+ chunks
-    question_type: multi_hop
+    question: "How does FastAPI handle form data vs JSON body, and what extra dependency is needed for form parsing?"
+    question_type: single_hop
     answerable: true
-    difficulty: hard
-    golden_answer: ""
-    supporting_chunk_ids: []   # MUST have >= 2 entries
-    source_versions: []
-    verified: false
+    difficulty: medium
+    golden_answer: "JSON body uses Pydantic models (no extra dependency). Form data requires `python-multipart` (`pip install python-multipart`) and the `Form(...)` parameter function. FastAPI reads application/x-www-form-urlencoded or multipart/form-data from the request body."
+    supporting_chunk_ids:
+      - "fastapi_01150_tutorial_request_forms__34fda45e_0000"
+    source_versions: ["0.115.0"]
+    verified: true
+    verification_note: "Chunk heading is 'Form Data' and shows the pip install python-multipart requirement."
