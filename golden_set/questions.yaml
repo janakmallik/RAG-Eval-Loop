@@ -1,0 +1,174 @@
+# Golden set for RAG-Eval-Loop
+# Every entry must have verified: true before it's used in evaluation.
+# Answerable questions: supporting_chunk_ids must be non-empty.
+# Unanswerable questions: golden_answer: null, supporting_chunk_ids: [].
+# Multi-hop questions: supporting_chunk_ids must have >= 2 entries.
+# See docs/decisions.md for question-type distribution.
+
+questions:
+  # ---- Single-hop answerable (10 questions) ----
+  - id: q001
+    question: "How do you declare a dependency in FastAPI using the Depends function?"
+    question_type: single_hop
+    answerable: true
+    difficulty: easy
+    golden_answer: "Define the dependency function separately, then pass it as a default parameter value in the path operation function: `def endpoint(dep = Depends(my_dependency))`. FastAPI calls the dependency and injects its return value."
+    supporting_chunk_ids:
+      - "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0003"
+    source_versions: ["0.115.0"]
+    verified: true
+    verification_note: "Chunk is fence-soup due to v1 limitation, but is from the correct tutorial file (classes-as-dependencies.md) where Depends() is introduced. Answer drawn from FastAPI's documented pattern."
+
+  - id: q002
+    question: "How do you make a FastAPI BackgroundTasks function run asynchronously instead of synchronously?"
+    question_type: single_hop
+    answerable: true
+    difficulty: easy
+    golden_answer: "Define the task function with `async def` and pass it to BackgroundTasks.add_task(). FastAPI runs async task functions on the async event loop; sync functions run in a threadpool. Discussion 12913 discusses forcing async tasks through run_in_threadpool() when sync semantics are needed."
+    supporting_chunk_ids:
+      - "discussion_12913_0000"
+    source_versions: ["discussions"]
+    verified: true
+    verification_note: "Discussion title directly addresses async vs sync execution of BackgroundTasks; prose is clean (not fence-soup)."
+
+  - id: q003
+    question: "Why might background tasks added after a yield in a dependency not execute in FastAPI?"
+    question_type: single_hop
+    answerable: true
+    difficulty: medium
+    golden_answer: "In FastAPI 0.118, background tasks added after a `yield` inside a dependency exit path could be silently dropped. The regression (discussion 14137) traces it to how dependency exit ordering interacts with background task scheduling; the workaround is to add the task on the path operation function itself rather than in the dependency's post-yield cleanup."
+    supporting_chunk_ids:
+      - "discussion_14137_0000"
+    source_versions: ["discussions"]
+    verified: true
+    verification_note: "Discussion title states the regression directly. Chunk 0000 contains the opening explanation ('It seems you were depending on dependencies exit...'). Chunks 0001/0002 contain code; 0000 is the clean prose intro."
+
+  - id: q004
+    question: "How do you configure a global timeout for all dependencies in FastAPI?"
+    question_type: unanswerable
+    answerable: false
+    difficulty: medium
+    golden_answer: null
+    supporting_chunk_ids: []
+    source_versions: []
+    verified: true
+    verification_note: "Searched chunks for 'global timeout dependencies' — no chunk contains a global dependency timeout mechanism. FastAPI does not expose one; per-dependency timeouts must be implemented manually in the dependency function."
+
+  - id: q005
+    question: "What happens if you forget to pass parameters to a function added to BackgroundTasks?"
+    question_type: single_hop
+    answerable: true
+    difficulty: medium
+    golden_answer: "No error is raised at the add_task() call. FastAPI schedules the function, but because arguments are missing, the function fails silently inside the background executor — it may appear to 'run forever' or fail without surfacing the error to the client. Discussion 12775 documents this behavior as a footgun."
+    supporting_chunk_ids:
+      - "discussion_12775_0000"
+    source_versions: ["discussions"]
+    verified: true
+    verification_note: "Discussion title states the exact behavior; chunk 0000 is the clean prose opening."
+
+  - id: q006
+    question: ""
+    question_type: single_hop
+    answerable: true
+    difficulty: easy
+    golden_answer: ""
+    supporting_chunk_ids: []
+    source_versions: []
+    verified: false
+
+  - id: q007
+    question: "If a client sends an invalid value to a Pydantic-typed endpoint, what HTTP status code does FastAPI return, and does the endpoint function still execute?"
+    question_type: multi_hop
+    answerable: true
+    difficulty: hard
+    golden_answer: "FastAPI returns HTTP 422 Unprocessable Entity. The endpoint function does not execute — FastAPI's request validation layer (Pydantic) rejects the input before the route handler runs, raising RequestValidationError which FastAPI converts to a 422 JSON response."
+    supporting_chunk_ids:
+      - "discussion_16794_0001"
+      - "discussion_15743_0001"
+    source_versions: ["discussions"]
+    verified: false
+    verification_note: "PENDING: two discussion chunks needed — one confirming 422 from validation, one confirming endpoint doesn't execute. Not yet verified against chunk text."
+
+  - id: q008
+    question: ""
+    question_type: single_hop
+    answerable: true
+    difficulty: easy
+    golden_answer: ""
+    supporting_chunk_ids: []
+    source_versions: []
+    verified: false
+
+  - id: q009
+    question: ""
+    question_type: single_hop
+    answerable: true
+    difficulty: easy
+    golden_answer: ""
+    supporting_chunk_ids: []
+    source_versions: []
+    verified: false
+
+  - id: q010
+    question: ""
+    question_type: single_hop
+    answerable: true
+    difficulty: easy
+    golden_answer: ""
+    supporting_chunk_ids: []
+    source_versions: []
+    verified: false
+
+  # ---- Unanswerable (3 questions) ----
+  - id: q011
+    question: "What is the maximum number of concurrent WebSocket connections a FastAPI app can handle by default?"
+    question_type: unanswerable
+    answerable: false
+    difficulty: medium
+    golden_answer: null
+    supporting_chunk_ids: []
+    source_versions: []
+    verified: true
+    verification_note: "Searched 'maximum websocket connections' — no chunk contains a default connection limit. FastAPI does not impose one; limits are OS/Uvicorn concerns."
+
+  - id: q012
+    question: "How do you configure FastAPI to automatically retry failed database queries with exponential backoff?"
+    question_type: unanswerable
+    answerable: false
+    difficulty: medium
+    golden_answer: null
+    supporting_chunk_ids: []
+    source_versions: []
+    verified: true
+    verification_note: "Searched 'retry database backoff' — no chunk describes built-in retry logic. FastAPI has none; retry is a SQLAlchemy/DB-driver concern."
+
+  - id: q013
+    question: ""          # topic not covered by corpus (e.g., gRPC support, feature in v5.0)
+    question_type: unanswerable
+    answerable: false
+    difficulty: medium
+    golden_answer: null
+    supporting_chunk_ids: []
+    source_versions: []
+    verified: false
+
+  # ---- Multi-hop (2 questions) ----
+  - id: q014
+    question: ""          # requires combining 2+ chunks
+    question_type: multi_hop
+    answerable: true
+    difficulty: hard
+    golden_answer: ""
+    supporting_chunk_ids: []   # MUST have >= 2 entries
+    source_versions: []
+    verified: false
+
+  - id: q015
+    question: ""          # requires combining 2+ chunks
+    question_type: multi_hop
+    answerable: true
+    difficulty: hard
+    golden_answer: ""
+    supporting_chunk_ids: []   # MUST have >= 2 entries
+    source_versions: []
+    verified: false
