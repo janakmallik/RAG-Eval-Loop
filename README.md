@@ -68,15 +68,19 @@ Response + Trace (Langfuse/Phoenix)
 - q007 (multi-hop, invalid Pydantic input → 422): RRF retrieves both supporting chunks in top-5; reranker keeps only 1. Root cause: cross-encoder scores chunks that surface-match "Pydantic / validation / 422" higher than chunks that combine to answer the question.
 - q010 (multi-hop, HTTPException from dependency): 0.50 across all configs except dense-only (0.00 at top-5). Both evidence chunks exist in the corpus, but RRF splits them across top-5 / top-10. Second multi-hop failure for the failure-analysis section.
 
-### Generation
+### Generation (15 questions, DeepSeek `deepseek-chat`, temperature 0.0)
 
 | Metric | Value |
 |---|---|
-| Faithfulness | TBD |
-| Answer correctness | TBD |
-| Abstention accuracy | TBD |
-| Citation precision | TBD |
-| Cohen's κ (judge vs human) | TBD |
+| Faithfulness | **1.000** (15/15 judged faithful) |
+| Answer correctness (strict LLM judge) | **0.167 correct · 0.667 partial · 0.167 wrong** (n=12 answerable) |
+| Abstention accuracy | **1.000** (3/3 unanswerable abstained) |
+| Citation precision | **1.000** (33/33 cited chunk_ids were in the retrieved set) |
+| Cohen's κ — faithfulness | **1.000** (n=5 human labels, trivially perfect — no `no` cases sampled) |
+| Cohen's κ — correctness | **0.444** (n=5 human labels, indicative only) |
+| Position flip rate | **0.000** (n=5, chunk-order reversal did not flip any verdict) |
+
+**Honest note on correctness:** the LLM judge is stricter than human labels — it marked q001, q002, q005, q008, q009 as "partial" where a human reading the same answer calls them "correct." κ=0.444 reflects this disagreement. Correctness numbers should be treated as a lower bound. Human review of all 15 (planned) will produce a more accurate number. **Do not trust the "0.167 correct" figure as a system quality claim — it is a judge calibration signal.**
 
 ## Trade-off
 

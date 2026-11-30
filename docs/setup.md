@@ -102,3 +102,134 @@ The status bar bottom-left should read **"WSL: Ubuntu"**. All terminal commands 
 - **VS Code "instance not responding"**: `pkill -9 -f code`, then remove `~/.config/Code/Singleton*`, then reopen.
 - **Docker requires sudo**: the group change requires a new terminal session; close and reopen.
 
+---
+
+## Post-eval audit (2026-11-30)
+
+The first retrieval eval showed **5 questions at Recall@5 = 0.00 across all four retrieval configs**. Before drawing conclusions about retrieval quality, each was audited against the top-10 retrieved chunks (`eval/audit_golden.py`).
+
+**Findings:**
+
+| Question | Diagnosis | Action |
+|---|---|---|
+| q001 | Supporting chunk (`classes_as_depende_0003`) was fence-soup — parser produced no prose the retriever could match. Adjacent chunk `dependencies_index_0002` contains the answer and retrieves at rank 5. | Fixed `supporting_chunk_ids` |
+| q006 | Supporting chunk (`sql_databases_0013`) had correct heading but body was fence-buried. `dependencies_with_yield_0006` answers cleanly and retrieves at rank 3. | Fixed `supporting_chunk_ids` |
+| q007 | Supporting chunks were unrelated form-validation discussions, not 422 behavior. Correct chunks exist (`handling_errors_0003` + `response_model_0001`) — first retrieves at rank 1, second at rank 8. | Fixed `supporting_chunk_ids`; multi-hop failure preserved as Failure Story #1 |
+| q013 | Original question ("test with dependency_overrides") could not be answered — entire `advanced/testing-dependencies.md` file is fence-heavy and the prose was lost in chunking v1. | Replaced question with one answerable from `tutorial/testing.md` |
+| q015 | Supporting chunk (`request_forms_0000`) was fence-soup. `request_forms_0001` answers cleanly and retrieves at rank 2. | Fixed `supporting_chunk_ids` |
+
+**4 of 5 were golden-set errors**, not retrieval failures. 1 was a chunking limitation.
+
+**Also caught during generation eval (q005):** the golden answer for q005 was wrong — written from the discussion title alone ("just runs forever") without reading the UPD section in the body, which corrects the claim to "raises TypeError." The model read the UPD section, reported the correct behavior, and we updated the golden. Full write-up in `docs/failure-analysis.md` Story 4.
+
+**Net effect on retrieval baseline:** RRF Recall@5 went from 0.542 (pre-audit, with 5 golden errors) to **0.958** (post-audit). This is **not** a system improvement — the audit corrected the test data. The system was always retrieving the right chunks; the golden set was pointing at the wrong ones.
+
+**Process rule updated:** every supporting_chunk_id must be verified against `retriever.retrieve(q, k_final=10)` output, not against `search_chunks.py` keyword search. The retrieval eval is the ground truth for what the system can see.
+```
+
+Save.
+
+---
+
+## Step 5 — `docs/setup.md` append generation section
+
+```bash
+code docs/setup.md
+```
+
+Scroll to bottom, add:
+
+```markdown
+---
+
+## Generation layer setup (added 2026-11-30)
+
+The generation layer calls DeepSeek (`deepseek-chat`). Configure the API key **in `.env`**, not `.bashrc`, so it's scoped to this repo.
+
+### 1. Store the key
+
+```bash
+cd ~/RAG-Eval-Loop
+echo 'DEEPSEEK_API_KEY=sk-your-key-here' > .env
+chmod 600 .env
+```
+
+`.env` is in `.gitignore` — never committed.
+
+### 2. Verify
+
+```bash
+python3 -c "from pathlib import Path; k = [l for l in Path('.env').read_text().splitlines() if l.startswith('DEEPSEEK_API_KEY=')][0].split('=',1)[1].strip('\"'); print(f'{k[:8]}...{k[-4:]} ({len(k)} chars)')"
+```
+
+### 3. Run generation
+
+```bash
+python3 eval/generate.py
+```
+
+Produces `eval/generation_results.json` with 15 answer/retrieval records. Runs in ~2 minutes, cost ~$0.005.
+
+### 4. Run judge
+
+```bash
+python3 eval/judge.py
+```
+
+Produces `eval/judge_results.json`. No human labels needed — judges all 15.
+
+### 5. Calibrate judge
+
+Requires `eval/human_labels.yaml` with human judgments for some subset (currently 5 questions):
+
+```bash
+python3 eval/judge.py --calibrate
+```
+
+Produces `eval/judge_calibration.json` with κ values and position flip rate.
+
+### 6. Full-repo reproduction
+
+```bash
+python3 src/chunk.py                          # chunk raw corpus → chunks.jsonl
+python3 src/embed.py                          # embed + Qdrant index
+python3 eval/run_eval.py                      # retrieval metrics, 4 configs
+python3 eval/generate.py                      # generation, 15 questions
+python3 eval/judge.py                         # judge all 15
+python3 eval/judge.py --calibrate             # κ vs human labels
+python3 eval/compute_judge_summary.py         # aggregate generation table
+```
+
+Total time from clean clone (with CUDA + models cached): ~5 minutes. Total API cost: ~$0.01.
+
+---
+
+## CUDA toolkit setup (WSL2, added 2026-11-30)
+
+If `python3 -c "import torch"` fails with missing `libcudart.so`, `libcudnn.so`, etc., the CUDA runtime libraries are not installed in WSL2. Windows NVIDIA drivers expose `libcuda.so` (driver) but not the runtime libraries. Two paths:
+
+**Path A — apt install cuda-toolkit (recommended, works)**
+
+```bash
+# Remove the deprecated WSL-Ubuntu repo if present
+sudo apt remove --purge cuda-keyring
+
+# Add the standard Ubuntu 26.04 CUDA repo
+wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2604/x86_64/cuda-keyring_1.1-1_all.deb
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+sudo apt update
+sudo apt install -y cuda-toolkit
+
+# Point torch at the installed libraries
+echo 'export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH' >> ~/.bashrc
+source ~/.bashrc
+python3 -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+Expected: `2.15.0+cu134 True`.
+
+**Path B — manual pip wheels (only if apt fails on the SSL drop)**
+
+If `apt install cuda-toolkit` fails mid-download, the fallback is `pip3 download --no-deps <pkg>==<ver> -d .` for each missing `nvidia-*` wheel, then `pip3 install --no-deps <wheel>`. Tedious but works. Documented in the git history around 2026-11-29.
+
+**Why not the WSL-Ubuntu repo:** that repo is deprecated and does not carry CUDA Toolkit 13.4+.

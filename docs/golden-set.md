@@ -189,6 +189,30 @@ If those pass, the golden set is structurally sound.
 
 ---
 
+## Post-eval audit (2026-11-30)
+
+The first retrieval eval showed **5 questions at Recall@5 = 0.00 across all four retrieval configs**. Before drawing conclusions about retrieval quality, each was audited against the top-10 retrieved chunks (`eval/audit_golden.py`).
+
+**Findings:**
+
+| Question | Diagnosis | Action |
+|---|---|---|
+| q001 | Supporting chunk (`classes_as_depende_0003`) was fence-soup — parser produced no prose the retriever could match. Adjacent chunk `dependencies_index_0002` contains the answer and retrieves at rank 5. | Fixed `supporting_chunk_ids` |
+| q006 | Supporting chunk (`sql_databases_0013`) had correct heading but body was fence-buried. `dependencies_with_yield_0006` answers cleanly and retrieves at rank 3. | Fixed `supporting_chunk_ids` |
+| q007 | Supporting chunks were unrelated form-validation discussions, not 422 behavior. Correct chunks exist (`handling_errors_0003` + `response_model_0001`) — first retrieves at rank 1, second at rank 8. | Fixed `supporting_chunk_ids`; multi-hop failure preserved as Failure Story #1 |
+| q013 | Original question ("test with dependency_overrides") could not be answered — entire `advanced/testing-dependencies.md` file is fence-heavy and the prose was lost in chunking v1. | Replaced question with one answerable from `tutorial/testing.md` |
+| q015 | Supporting chunk (`request_forms_0000`) was fence-soup. `request_forms_0001` answers cleanly and retrieves at rank 2. | Fixed `supporting_chunk_ids` |
+
+**4 of 5 were golden-set errors**, not retrieval failures. 1 was a chunking limitation.
+
+**Also caught during generation eval (q005):** the golden answer for q005 was wrong — written from the discussion title alone ("just runs forever") without reading the UPD section in the body, which corrects the claim to "raises TypeError." The model read the UPD section, reported the correct behavior, and we updated the golden. Full write-up in `docs/failure-analysis.md` Story 4.
+
+**Net effect on retrieval baseline:** RRF Recall@5 went from 0.542 (pre-audit, with 5 golden errors) to **0.958** (post-audit). This is **not** a system improvement — the audit corrected the test data. The system was always retrieving the right chunks; the golden set was pointing at the wrong ones.
+
+**Process rule updated:** every supporting_chunk_id must be verified against `retriever.retrieve(q, k_final=10)` output, not against `search_chunks.py` keyword search. The retrieval eval is the ground truth for what the system can see.
+
+---
+
 ## See also
 
 - `docs/embedding.md` — how chunks become searchable

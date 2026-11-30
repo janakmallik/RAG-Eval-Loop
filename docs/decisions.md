@@ -169,3 +169,54 @@ A lightweight log of decisions made while building RAG-Eval-Loop. Format: date, 
 
 ---
 
+## ADR-011: Generation layer = DeepSeek API with citation + abstention prompt; judge calibrated against 5 human labels
+
+**Date:** 2026-11-30
+**Status:** Accepted (with documented caveat on correctness)
+
+**Context:** Build the generation layer that consumes retrieved chunks, produces a cited answer, and abstains when retrieval fails. Then build an LLM-as-judge to measure faithfulness + correctness, calibrated against human labels per Project 1 outline §5.3.
+
+**Decisions:**
+
+**1. LLM provider — DeepSeek `deepseek-chat`.**
+Alternatives: OpenAI, Anthropic, local 3B on RTX 4050. DeepSeek chosen for cost (~$0.14/1M input tokens, ~$0.005 per full eval) and quality (comparable to GPT-4o-mini on technical Q&A). Local 3B was rejected — 6 GB VRAM shared with BGE-M3 (1.1 GB) + reranker (1.1 GB) left insufficient headroom for a model that could match DeepSeek's quality.
+
+**2. Prompt design.** System prompt enforces three rules:
+- Answer using ONLY retrieved chunks
+- Cite every claim with `[chunk_id]` immediately after the claim
+- Abstain with `INSUFFICIENT_CONTEXT: <reason>` if chunks don't contain the answer
+- Prefer version in question; else prefer 0.165.0
+
+**3. Judge design.** `eval/judge.py` uses a separate DeepSeek call with a judge-specific prompt asking for `FAITHFULNESS: yes|no` and `CORRECTNESS: correct|partial|wrong|skip`. Parsed by regex on response lines.
+
+**4. Calibration against human labels.** `eval/judge.py --calibrate` runs the judge only on questions with `eval/human_labels.yaml` entries. Computes Cohen's κ for faithfulness and correctness. Position bias check: re-judge with retrieved chunks reversed, count verdict flips.
+
+**Results:**
+
+| Metric | Value | Interpretation |
+|---|---|---|
+| Faithfulness (15 questions) | 1.000 (15/15) | Every claim in every answer grounded |
+| Abstention accuracy (3 unanswerable) | 1.000 (3/3) | All correctly abstained |
+| Citation precision | 1.000 (33/33) | Zero hallucinated chunk_ids |
+| Correctness (strict judge) | 0.167 correct / 0.667 partial / 0.167 wrong (n=12) | Judge stricter than human |
+| κ faithfulness (n=5) | 1.000 | Trivial ceiling — no "no" cases sampled |
+| κ correctness (n=5) | 0.444 | Real disagreement — judge's standard ≠ human's |
+| Position flip rate (n=5) | 0.000 | No chunk-order sensitivity |
+
+**Honest caveats:**
+
+- **n=5 human labels is too small for confident κ.** A 5-sample κ is indicative only — the ceiling case for faithfulness (all `yes`, all `yes`) makes κ = 1.0 trivially, not evidence of excellence. **Correctness κ = 0.444 is more meaningful** because it reflects real disagreement on q001, q002, q005 (human said correct, judge said partial/wrong).
+- **Do not report the "0.167 correct" figure as a system quality claim.** It is a judge calibration signal, not a human-equivalent correctness score. Report it as "strict LLM judge correctness" with the caveat.
+- **Position-bias test is weak.** Our swap reverses retrieved-chunk order; it does not swap A/B answer order (single answer per question). A stricter test (two candidate answers, swap order) is deferred to Project 2 where multiple answers exist per question.
+- **Correctness κ of 0.444 is a signal to tighten the judge prompt**, not to lower the correctness score. Candidate improvements: give the judge 2-3 example labels (few-shot), or replace "semantic agreement" with "does the answer contain the key facts from the golden" (atomic-claim matching).
+
+**Consequences:**
+
+- Correctness metrics in the README are treated as lower bounds with the κ=0.444 caveat stated explicitly.
+- Faithfulness at 1.000 is trustworthy because citation precision independently confirms it (33/33 citations point to real chunks) — two independent measures agree.
+- Abstention accuracy at 1.000 is trustworthy because it's computed from the `abstained` field (deterministic), not from the judge.
+- The judge is not ground truth. It is a regression detector. When new changes are made, the judge's *relative* scores are meaningful even when absolute scores are biased.
+- CI gate (planned) will check faithfulness and recall@5, not correctness — correctness is too noisy to gate on until the judge is improved.
+
+---
+
