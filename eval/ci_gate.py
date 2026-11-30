@@ -27,7 +27,10 @@ THRESHOLDS = ROOT / "eval" / "ci_thresholds.yaml"
 
 def _run(cmd: list[str]) -> int:
     print(f"[ci_gate] $ {' '.join(cmd)}")
-    return subprocess.run(cmd, cwd=ROOT).returncode
+    result = subprocess.run(cmd, cwd=ROOT)
+    if result.returncode != 0:
+        print(f"[ci_gate] !! {cmd[1]} exited with code {result.returncode}")
+    return result.returncode
 
 
 def _load_retrieval_results() -> dict:

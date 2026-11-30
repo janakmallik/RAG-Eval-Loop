@@ -8,7 +8,7 @@
 # Bypass for emergencies:
 #   git push --no-verify
 
-set -e
+set -eo pipefail
 
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
