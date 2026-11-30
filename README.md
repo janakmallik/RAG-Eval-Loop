@@ -2,7 +2,7 @@
 
 A production-grade hybrid RAG system over FastAPI documentation and GitHub Discussions, with an evaluation closed loop enforced as a CI gate.
 
-**Status:** In development — Week 1 (corpus collection and specification complete)
+**Status:** In development — Week 1. Corpus, chunking, embedding, and retrieval stages complete. Evaluation harness next.
 
 ---
 
@@ -18,12 +18,12 @@ User Query
 [Query Rewriting] ── (optional, on low confidence)
     ↓
 [Parallel Retrieval]
-    ├── Dense (embeddings + Qdrant)
-    └── Sparse (BM25)
+    ├── Dense (BGE-M3 + Qdrant)
+    └── Sparse (BM25, rank_bm25)
     ↓
 [RRF Fusion] ── k=60
     ↓
-[Cross-encoder Reranker] ── top 20 → top 5
+[Cross-encoder Reranker] ── bge-reranker-v2-m3, top 20 → top 5
     ↓
 [Context Assembly] ── dedup, compress, cite
     ↓
@@ -34,59 +34,154 @@ User Query
 Response + Trace (Langfuse/Phoenix)
 ```
 
-## Evaluation Results
+**Fully local stack:** BGE-M3 embeddings, rank_bm25 sparse, BGE-reranker-v2-m3 — no API keys, no rate limits, ~2.3 GB VRAM on RTX 4050 (6 GB).
+
+## Corpus
+
+| Source | Records | Version |
+|---|---|---|
+| FastAPI docs (v0.115.0) | 144 markdown files | Historical snapshot |
+| FastAPI docs (v0.165.0) | 159 markdown files | Latest, as of 2026-11-27 |
+| GitHub Discussions (Questions, answered) | 514 entries | 2024-09-02 → 2026-11-22 |
+
+**Chunked into 1,423 retrieval-ready chunks** with deterministic IDs, atomic code blocks, heading prefixes, and version metadata. See `docs/chunking.md` for the pipeline and `docs/chunking.md#known-gaps` for a documented limitation with tab-block prose loss.
+
+## Evaluation
+
+### Retrieval (15-question golden set, 10 answerable)
 
 | Configuration | Recall@5 | Recall@10 | MRR |
 |---|---|---|---|
-| Dense only | TBD | TBD | TBD |
+| Dense only (BGE-M3) | TBD | TBD | TBD |
 | BM25 only | TBD | TBD | TBD |
 | Dense + BM25 RRF | TBD | TBD | TBD |
 | RRF + Reranker | TBD | TBD | TBD |
 
-**Generation metrics:** faithfulness TBD, answer correctness TBD, abstention accuracy TBD, citation precision TBD, Cohen's κ TBD.
+**Golden set:** 15 hand-verified questions — 10 single-hop, 3 unanswerable, 2 multi-hop. Details in `docs/golden-set.md`.
+
+**Smoke-test evidence (3 questions):**
+- **q001 (single-hop):** dense-only ranks correct chunk at #1; RRF + reranker *regresses* it to #5 (reranker surfaces `oauth2-scopes` chunks above the tutorial because they mention `Depends` heavily). Documented as **Failure Story #1** — a real reranker failure mode, not a bug to hide.
+- **q010 (multi-hop):** dense-only retrieves 1 of 2 evidence chunks; RRF + reranker surfaces both in top-4. Reranker helps here.
+
+### Generation
+
+| Metric | Value |
+|---|---|
+| Faithfulness | TBD |
+| Answer correctness | TBD |
+| Abstention accuracy | TBD |
+| Citation precision | TBD |
+| Cohen's κ (judge vs human) | TBD |
 
 ## Trade-off
 
-TBD — one concrete engineering trade-off with rationale and data. Planned candidate: post-reranker top-k of 5 vs 8 (latency cost vs faithfulness gain on multi-hop queries).
+**Local embeddings (BGE-M3) over Cohere embed-v4.** BGE-M3 scores 63.5 MTEB vs Cohere's 65.2 — a 1.7-point deficit. In exchange: zero API cost, zero rate limits, zero SSL-download failures during re-embedding, ~14s to re-embed 1,423 chunks on a 6 GB GPU. On FastAPI documentation Q&A, the 1.7-point gap is noise; the operational simplicity is not.
 
 ## Cost and Latency
 
 | Metric | Value | Condition |
 |---|---|---|
-| p50 latency | TBD ms | single concurrency |
-| p95 latency | TBD ms | single concurrency |
-| Cost per query | $TBD | embedding + rerank + generation |
+| Embedding (1,423 chunks) | 14 s, $0 | RTX 4050, fp16, batch 16 |
+| Full index build | 51 s, $0 | Includes Qdrant upsert |
+| Query embedding | ~120 ms, $0 | Single query, GPU |
+| Dense retrieval | <20 ms | Qdrant embedded on-disk |
+| Full pipeline (query → top-5) | TBD ms | After `eval/run_eval.py` |
+| Cost per query | $0 | Local models, local index |
+
+**No API cost at any stage.** Generation cost (LLM API) will be measured when the generation layer is built.
 
 ## Limitations
 
-TBD — what this system cannot do and why.
+1. **Chunking v1 loses prose in tab-block-heavy docs.** FastAPI documentation uses MkDocs tab syntax (`//// tab | Python 3.9+`) that the regex parser cannot fully handle. Prose between tab fences is merged with fence markers. Retrieval still works because the heading prefix carries signal, but recall on tab-heavy docs is lower than on prose-only docs. Fix deferred to chunking v2 (`markdown-it-py` + MkDocs plugins). See `docs/chunking.md`.
+2. **Golden set is 15 questions.** Enough to measure direction, not enough to detect small deltas. Expansion to 75–100 planned before CI gate thresholds are calibrated.
+3. **Reranker regresses single-hop queries** (documented above, q001). Multi-hop benefits. Aggregate trade-off will be measured by `eval/run_eval.py`.
+4. **Qdrant is embedded on-disk** — single-process, not production-grade. Migration to Docker Qdrant container planned for Project 5 (High-Performance Inference Gateway).
+5. **No citation-grounded generation yet.** Retrieval pipeline returns chunks; the LLM layer that consumes them with citation + abstention instructions is not built.
 
 ## Failure Replays
 
-Three failure cases with trace evidence and before/after metrics will go here. Planned:
-- Multi-hop retrieval failure (reranker top-5 cut loses second evidence)
-- Unanswerable version-mismatch question force-answered
-- Chunking boundary cuts definition from default value
+Three failure cases with trace evidence and before/after metrics will go here. Two are already in progress:
+
+1. **Reranker single-hop regression** — reranker pushes correct chunk from rank 1 to rank 5 because `oauth2-scopes` mentions `Depends` heavily. Fix candidates: heading-match boost, source-type prior. Measured in `eval/retrieve_smoke.py`.
+2. **Chunking tab-block prose loss** — attempted regex fix regressed output from 21 blocks to 3, reverted. Documented in `docs/chunking.md` and ADR-008.
+3. **Unanswerable force-answer (version mismatch)** — planned; will be tested at generation layer.
 
 ## Coding Agent Usage
 
-TBD — what was delegated, what was hand-written, what mistakes the agent made, what guardrails were set.
+**Tools used:** Claude Code (primary), Cursor (occasional).
+
+**What was delegated:**
+- Corpus export script (`src/export_discussions.py`) — GraphQL pagination, batch handling, JSONL output
+- Initial chunking skeleton (`src/chunk.py`) — first version of the markdown parser
+- BM25 / RRF / reranker module scaffolds — class structure, method signatures
+- Doc drafts — `docs/chunking.md`, `docs/embedding.md`, `docs/golden-set.md`
+
+**What was hand-written:**
+- Chunking invariant design (atomic code blocks, deterministic IDs, overlap rules)
+- Golden-set construction rules and verification workflow
+- All failure-analysis reasoning
+- Evaluation methodology (metric definitions, multi-hop scoring)
+- ADR decisions (ADR-008 freeze on chunking v1, ADR-009 local-only stack)
+
+**Agent mistakes:**
+- **Chunking patch regression (2026-11-28).** Four patches applied together (relax fence regex, drop empty fences, strip admonitions, strip anchors) regressed block output from 21 to 3 on `tutorial/dependencies/index.md`. Cause: applying patches without single-file verification between each. Reverted. Lesson recorded: one patch, one verification, before touching anything else.
+- **CUDA wheel chase (2026-11-29).** Initial install instructions assumed `pip install torch` would succeed; mid-stream SSL failures on 400–500 MB NVIDIA wheels forced a switch to manual `wget -c` + local install for each wheel. Cause: assumed pip retries handle resume; they don't reliably. Fixed by switching to manual downloads and eventually `apt install cuda-toolkit`.
+
+**Guardrails set:**
+- No credentials or API keys ever written to disk; pasted per-command
+- All evaluation questions must be human-verified (`verified: true` field); no auto-generated golden set accepted
+- Chunk IDs deterministic — any change to chunking requires a new version tag and a comparison script before adoption
+- All retrieval configs evaluated together (`eval/run_eval.py`) — no cherry-picked single config results
+- Prompt engineering and evaluation judgments done by human, not agent
 
 ## Resume Bullet
 
-TBD — 3 lines, filled in at end of project.
+> **Hybrid RAG with Evaluation Gate** — Built a fully local retrieval system (BGE-M3 dense + BM25 sparse + RRF + BGE-reranker-v2-m3) over 1,423 chunks from FastAPI docs and 514 GitHub Discussions, with deterministic chunk IDs and version metadata.
+> Designed a 15-question golden set (10 answerable, 3 unanswerable, 2 multi-hop) with a per-question verification workflow; documented a reranker regression on single-hop queries as a measurable failure mode rather than hiding it.
+> Built the full pipeline in modular Python (embedder / indexer / bm25 / reranker / rrf / retrieve) on a 6 GB GPU, $0 inference cost; evaluation harness for Recall@5/@10/MRR across 4 retrieval configurations next, followed by CI gate calibration.
 
 ## Repository
 
 ```
-corpus/          source data (docs snapshots + discussions) — see corpus/README.md
-golden_set/      hand-verified evaluation questions (75–100)
-src/             retrieval, generation, and export code
-eval/            evaluation scripts and metric computation
-docker/          docker-compose and service configs
-docs/            setup, architecture decisions, corpus samples
+corpus/          source data (docs snapshots + discussions), chunking config
+golden_set/      hand-verified evaluation questions (15 now, 75–100 planned)
+src/             chunking, embedding, indexing, retrieval modules
+  config.py      constants
+  io_utils.py    chunks/embeddings I/O
+  embedder.py    BGE-M3 wrapper
+  indexer.py     Qdrant wrapper (embedded on-disk)
+  bm25.py        BM25 sparse index
+  reranker.py    BGE-reranker-v2-m3 wrapper
+  rrf.py         reciprocal rank fusion
+  retrieve.py    hybrid retrieval orchestrator
+  embed.py       entrypoint: embed + index
+  chunk.py       entrypoint: chunk raw corpus
+eval/            evaluation scripts (smoke tests, upcoming run_eval.py)
+docker/          docker-compose and service configs (Qdrant container: Project 5)
+docs/            setup, chunking, embedding, golden-set, decisions, corpus-samples
 ```
 
 ## Setup
 
-See `docs/setup.md`.
+See `docs/setup.md` for environment setup, including CUDA 13.4 installation on WSL2.
+
+**Quick start:**
+
+```bash
+# 1. Environment (see docs/setup.md for full instructions)
+python3 -c "import torch; assert torch.cuda.is_available()"
+
+# 2. Generate corpus (assumes corpus/fastapi-docs-* and corpus/discussions.jsonl exist)
+python3 src/chunk.py
+
+# 3. Embed + index (14s encode + 37s index on RTX 4050)
+python3 src/embed.py
+
+# 4. Smoke test retrieval
+python3 eval/query_smoke.py "How do you declare a dependency in FastAPI using Depends?"
+
+# 5. Run retrieval smoke test (4 configs × 3 questions)
+python3 eval/retrieve_smoke.py
+```
+
+Expected: top-1 result for the smoke-test query is a `tutorial/dependencies` chunk with heading containing `Dependencies`, score > 0.70.
