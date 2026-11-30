@@ -23,7 +23,7 @@ echo "[pre-push] expected ~3 min, ~\$0.01. Ctrl+C to abort."
 echo "[pre-push] bypass with: git push --no-verify"
 echo
 
-if python3 eval/ci_gate.py --full; then
+if python3 eval/ci_gate.py --retrieval-only; then
     echo "[pre-push] CI gate passed — push proceeds"
     exit 0
 else

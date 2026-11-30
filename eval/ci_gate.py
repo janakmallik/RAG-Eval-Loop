@@ -57,8 +57,41 @@ def _check(label: str, actual: float, threshold: float, observed_ref: float) -> 
     return ok
 
 
+def _check_gpu_available() -> bool:
+    """Return True if GPU has enough free VRAM. Warn if not."""
+    try:
+        import subprocess
+
+        out = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=memory.used,memory.total",
+                "--format=csv,noheader,nounits",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if out.returncode != 0:
+            return True  # can't check, assume ok
+        used, total = (int(x.strip()) for x in out.stdout.strip().split(","))
+        free = total - used
+        if free < 3000:  # 3 GB threshold
+            print(
+                f"[ci_gate] WARN: GPU has only {free} MB free (used {used}/{total}). "
+                f"Model loading may fail. Consider `nvidia-smi` and killing stale processes."
+            )
+            return False
+        return True
+    except FileNotFoundError:
+        return True  # nvidia-smi not available; assume CPU
+    except Exception:
+        return True  # don't block on check failure
+
+
 def main(retrieval_only: bool, dry_run: bool) -> int:
     thresholds = yaml.safe_load(THRESHOLDS.read_text())
+    _check_gpu_available()
 
     # ---- Retrieval ----
     print("\n[ci_gate] === Retrieval ===")
