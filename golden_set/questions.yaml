@@ -59,7 +59,7 @@ questions:
     question_type: single_hop
     answerable: true
     difficulty: medium
-    golden_answer: "No error is raised at the add_task() call. FastAPI schedules the function, but because arguments are missing, the function fails silently inside the background executor — it may appear to 'run forever' or fail without surfacing the error to the client. Discussion 12775 documents this behavior as a footgun."
+    golden_answer: "If you forget to pass required parameters, `add_task()` does not raise at the call site, but the task function raises `TypeError` when FastAPI invokes it in the background executor. The client has already received the response, so the error surfaces only in server logs. Discussion 12775 documents this, including a UPD section correcting the original 'just runs forever' claim."
     supporting_chunk_ids:
       - "discussion_12775_0000"
     source_versions: ["discussions"]
