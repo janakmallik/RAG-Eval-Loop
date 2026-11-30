@@ -48,20 +48,25 @@ Response + Trace (Langfuse/Phoenix)
 
 ## Evaluation
 
-### Retrieval (15-question golden set, 10 answerable)
+### Retrieval (15-question golden set, 12 answerable)
 
 | Configuration | Recall@5 | Recall@10 | MRR |
 |---|---|---|---|
-| Dense only (BGE-M3) | TBD | TBD | TBD |
-| BM25 only | TBD | TBD | TBD |
-| Dense + BM25 RRF | TBD | TBD | TBD |
-| RRF + Reranker | TBD | TBD | TBD |
+| Dense only (BGE-M3) | 0.750 | 0.958 | 0.618 |
+| BM25 only | 0.333 | 0.500 | 0.248 |
+| Dense + BM25 RRF | **0.958** | **0.958** | 0.468 |
+| RRF + Reranker | 0.917 | 0.958 | **0.561** |
 
-**Golden set:** 15 hand-verified questions — 10 single-hop, 3 unanswerable, 2 multi-hop. Details in `docs/golden-set.md`.
+**Golden set:** 15 hand-verified questions — 10 single-hop, 3 unanswerable, 2 multi-hop. Full details in `docs/golden-set.md`. Unanswerable questions are excluded from retrieval metrics (they test the generation layer's abstention).
 
-**Smoke-test evidence (3 questions):**
-- **q001 (single-hop):** dense-only ranks correct chunk at #1; RRF + reranker *regresses* it to #5 (reranker surfaces `oauth2-scopes` chunks above the tutorial because they mention `Depends` heavily). Documented as **Failure Story #1** — a real reranker failure mode, not a bug to hide.
-- **q010 (multi-hop):** dense-only retrieves 1 of 2 evidence chunks; RRF + reranker surfaces both in top-4. Reranker helps here.
+**Reading the table:**
+- **RRF alone leads on Recall@5** (0.958). The hybrid fusion captures both the semantic signal from BGE-M3 and the exact-term signal from BM25. Dense-only misses on q001 and q014 because BGE-M3 doesn't prioritize exact API names; BM25 catches those; RRF fuses both.
+- **RRF + reranker wins on MRR** (0.561 vs 0.468). The cross-encoder ranks the top result more accurately.
+- **The reranker *regresses* Recall@5** (0.917 vs 0.958) because it pushes the second evidence chunk of **q007** outside top-5 — the classic multi-hop failure mode from Project 1 outline §6 Case 1. This is **Failure Story #1**, documented with before/after evidence in `docs/failure-analysis.md` (planned).
+
+**Per-question observations:**
+- q007 (multi-hop, invalid Pydantic input → 422): RRF retrieves both supporting chunks in top-5; reranker keeps only 1. Root cause: cross-encoder scores chunks that surface-match "Pydantic / validation / 422" higher than chunks that combine to answer the question.
+- q010 (multi-hop, HTTPException from dependency): 0.50 across all configs except dense-only (0.00 at top-5). Both evidence chunks exist in the corpus, but RRF splits them across top-5 / top-10. Second multi-hop failure for the failure-analysis section.
 
 ### Generation
 
