@@ -18,8 +18,8 @@ if [ "$BRANCH" != "main" ]; then
     exit 0
 fi
 
-echo "[pre-push] running CI gate on main (RRF + reranker + generation + judge)..."
-echo "[pre-push] expected ~3 min, ~\$0.01. Ctrl+C to abort."
+echo "[pre-push] running CI gate on main (retrieval-only)..."
+echo "[pre-push] expected ~90s, ~$0. Ctrl+C to abort."
 echo "[pre-push] bypass with: git push --no-verify"
 echo
 
