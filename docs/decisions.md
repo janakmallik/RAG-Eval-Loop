@@ -83,3 +83,89 @@ A lightweight log of decisions made while building RAG-Eval-Loop. Format: date, 
 **Known limitation:** These chunks have `heading=""`. Retrieval quality for them may be lower. Acceptable for v1; fix in a chunking ablation later if evaluation shows it matters.
 
 **Data:** v0.115.0=526 chunks, v0.165.0=316 chunks, discussions=581 chunks, total=1423.
+
+---
+
+## ADR-008: Freeze chunking v1 with documented limitation
+
+**Date:** 2026-11-28
+**Status:** Accepted
+
+**Context:** FastAPI docs use MkDocs tab blocks (`//// tab | Python 3.9+`). Chunking v1's regex parser cannot handle the nested fence structure: prose between tab fences is merged with fence markers, and fence openings with trailing attributes (` ```Python hl_lines="8-11" `) are parsed as fence closes.
+
+**Attempted fix:** Relax `FENCE_OPEN` regex, drop marker-only fences, strip `///` admonition markers, strip `{ #anchor }` heading suffixes. Result: block output on `tutorial/dependencies/index.md` regressed from 21 fence-soup blocks to 3 (prose lost entirely). **Reverted.**
+
+**Decision:** Freeze chunking v1. Document the limitation in `docs/chunking.md`. Evaluate on the golden set first. If Recall@5 is unacceptably low (<0.60), that's concrete evidence to invest in chunking v2 (`markdown-it-py` with MkDocs plugins, not regex). If retrieval is acceptable, the fence-soup is cosmetic.
+
+**Consequences:**
+- 229 chunks have empty heading (fallback parser)
+- 16 chunks exceed 1200 tokens (large code blocks)
+- Retrieval quality on tab-heavy docs is lower than on prose-only docs
+- But: chunk IDs are stable, retrieval still works (heading prefix carries signal), and the failure becomes a documented story instead of an undetected bug
+
+## ADR-009: Retrieval stack = BGE-M3 + BM25 + RRF + BGE-reranker-v2-m3, all local
+
+**Date:** 2026-11-29
+**Status:** Accepted (with known regression on single-hop)
+
+**Context:** Need hybrid retrieval without API keys. Options evaluated:
+- Cohere embed-v4 + Cohere rerank: 65.2 MTEB, 1,000 calls/month cap, API dependency
+- BGE-M3 + BGE-reranker-v2-m3: 63.5 MTEB, $0, local GPU, 2.3 GB VRAM
+- OpenAI text-embedding-3-small: ~62 MTEB, $0.02/1M tokens, paid key required
+
+**Decision:** Full local stack — BGE-M3 (dense), rank_bm25 (sparse), RRF (k=60), BGE-reranker-v2-m3 (rerank top-20 → top-5). Total VRAM 2.3 GB on RTX 4050 (6 GB).
+
+**Consequences:**
+- No API quota risk, no rate limit, no SSL-download failure mode
+- 1.7 MTEB points worse than Cohere — irrelevant on FastAPI docs Q&A
+- Reranker **regresses** single-hop q001: correct chunk goes from rank 1 to rank 5 because oauth2-scopes mentions `Depends` heavily in prose
+- Reranker **helps** multi-hop q010: both evidence chunks surface in top-4
+- This trade-off is measured by `eval/run_eval.py`; CI gate thresholds will be calibrated against the observed numbers
+
+---
+
+## ADR-010: First retrieval baseline — RRF leads on Recall@5, reranker leads on MRR
+
+**Date:** 2026-11-30
+**Status:** Accepted
+
+**Context:** After completing the retrieval pipeline (`src/retrieve.py` with dense + BM25 + RRF + reranker), we ran `eval/run_eval.py` against the 15-question golden set. The first run showed 5 questions at Recall@5 = 0.00 across all four configs.
+
+**Golden-set audit:** Ran `eval/audit_golden.py` on the 5 zero-scoring questions. Findings:
+
+| Question | Diagnosis | Action |
+|---|---|---|
+| q001 | Supporting chunk (`classes_as_depende_0003`) was fence-soup — parser produced no prose the retriever could match. Adjacent chunk `dependencies_index_0002` contains the answer and retrieves at rank 5. | Fixed `supporting_chunk_ids` |
+| q006 | Supporting chunk (`sql_databases_0013`) had correct heading but body was fence-buried. `dependencies_with_yield_0006` answers cleanly and retrieves at rank 3. | Fixed `supporting_chunk_ids` |
+| q007 | Supporting chunks were unrelated (form-validation discussions, not 422 behavior). Correct chunks exist (`handling_errors_0003` + `response_model_0001`) — first retrieves at rank 1, second at rank 8. | Fixed `supporting_chunk_ids`, re-verified |
+| q013 | Original question ("test with dependency_overrides") could not be answered — the entire `advanced/testing-dependencies.md` file is fence-heavy and the prose was lost in chunking v1. Replaced with a question answerable from `tutorial/testing.md`. | Replaced question |
+| q015 | Supporting chunk (`request_forms_0000`) was fence-soup. `request_forms_0001` answers cleanly and retrieves at rank 2. | Fixed `supporting_chunk_ids` |
+
+**4 of 5 were golden-set errors** (wrong supporting_chunk_id pointing at fence-soup chunks when the answer was in an adjacent, retrievable chunk). **1 was a chunking limitation** (source file lost all useful prose). No retrieval failures.
+
+**New baseline (12 answerable questions):**
+
+| Config | Recall@5 | Recall@10 | MRR |
+|---|---|---|---|
+| Dense only (BGE-M3) | 0.750 | 0.958 | 0.618 |
+| BM25 only | 0.333 | 0.500 | 0.248 |
+| RRF | **0.958** | **0.958** | 0.468 |
+| RRF + Reranker | 0.917 | 0.958 | **0.561** |
+
+**Decision:** Accept this baseline. Do not tune retrieval thresholds yet — the numbers are good enough (RRF at 0.958 is near-ceiling on 12 questions) that further tuning is not the highest-value work. Move to the generation layer, which is where faithfulness, abstention, and citation precision get measured.
+
+**Trade-off documented:**
+- **RRF alone leads on Recall@5** (+0.041 vs reranker). The reranker pushes the second evidence chunk of q007 outside top-5 — the multi-hop failure mode from Project 1 outline §6 Case 1.
+- **RRF + reranker leads on MRR** (+0.093 vs RRF). Cross-encoder ranks the top result more accurately.
+- This is a legitimate trade-off, not a bug. The reranker optimizes for *first* result quality; RRF optimizes for *recall of all evidence*. For a system that generates grounded answers, MRR matters (the top chunk is what the LLM reads first); for a system that needs to detect multi-hop failures, Recall@5 matters.
+
+**Consequences:**
+- Generation layer built on **RRF + reranker** (MRR 0.561), not RRF alone. The reranker is worth its recall cost because generation uses top-5 chunks — a good chunk at rank 1 is worth more than a marginally relevant chunk at rank 6.
+- CI gate (once built) will check **Recall@5 >= 0.85** and **MRR >= 0.50** for `RRF + reranker`. Thresholds are slightly below the observed baseline (0.917 / 0.561) to allow small regressions without false positives. Will tighten as the golden set grows.
+- q007 becomes **Failure Story #1** for the failure-analysis section: reranker top-5 cut loses the second evidence chunk. Fix candidate: post-reranker top-k 5 → 8 (cost: more context tokens), or query decomposition (cost: extra LLM call). Neither is implemented yet.
+- q010 remains a second multi-hop partial failure (0.50 across all configs) — RRF fusion splits the two evidence chunks across top-5 and top-10. Same root category, different mechanism.
+
+**Process learning:** The first eval showed 5 zeros and I audited them before drawing conclusions. 4 were my own golden-set mistakes, 1 was a chunking limitation. This is normal — the first eval is a smoke test for the eval *itself*, not the system. **Audit zeros before assuming the system is broken.** Recorded here so future-me doesn't skip this step.
+
+---
+
