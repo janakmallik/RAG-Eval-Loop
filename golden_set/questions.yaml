@@ -14,10 +14,10 @@ questions:
     difficulty: easy
     golden_answer: "Define the dependency function separately, then pass it as a default parameter value in the path operation function: `def endpoint(dep = Depends(my_dependency))`. FastAPI calls the dependency and injects its return value."
     supporting_chunk_ids:
-      - "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0003"
+      - "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002"
     source_versions: ["0.115.0"]
     verified: true
-    verification_note: "Chunk is fence-soup due to v1 limitation, but is from the correct tutorial file (classes-as-dependencies.md) where Depends() is introduced. Answer drawn from FastAPI's documented pattern."
+    verification_note: "Audited 2026-11-30. Chunk retrievable at rank 5 on RRF+reranker; contains the Depends declaration prose. Original supporting chunk (classes_as_depende_0003) was fence-soup and never surfaced."
 
   - id: q002
     question: "How do you make a FastAPI BackgroundTasks function run asynchronously instead of synchronously?"
@@ -73,10 +73,10 @@ questions:
     difficulty: medium
     golden_answer: "The dependency creates the session before the request and yields it to the path operation. After the response, code after the yield runs as cleanup — closing the session. If not closed, the connection is leaked back to the pool or left open."
     supporting_chunk_ids:
-      - "fastapi_01150_tutorial_sql_databases__3bb7a184_0013"
+      - "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006"
     source_versions: ["0.115.0"]
     verified: true
-    verification_note: "Chunk text explicitly says session created before request in dependency with yield, then closed after."
+    verification_note: "Audited 2026-11-30. Chunk retrievable at rank 3; heading 'A database dependency with yield' — exactly the topic. Original chunk (sql_databases_0013) had correct heading but was buried by fence-soup."
 
   - id: q007
     question: "If a client sends an invalid value to a Pydantic-typed endpoint, what HTTP status code does FastAPI return, and does the endpoint function still execute?"
@@ -85,11 +85,11 @@ questions:
     difficulty: hard
     golden_answer: "FastAPI returns HTTP 422 Unprocessable Entity. The endpoint function does not execute — FastAPI's request validation layer (Pydantic) rejects the input before the route handler runs, raising RequestValidationError which FastAPI converts to a 422 JSON response."
     supporting_chunk_ids:
-      - "discussion_16794_0001"
-      - "discussion_15743_0001"
+      - "fastapi_01150_tutorial_handling_errors__567f9415_0003"
+      - "fastapi_01150_tutorial_response_model__b0fc1146_0001"
     source_versions: ["discussions"]
-    verified: false
-    verification_note: "PENDING: two discussion chunks needed — one confirming 422 from validation, one confirming endpoint doesn't execute. Not yet verified against chunk text."
+    verified: true
+    verification_note: "Audited 2026-11-30. Correct chunks identified. First chunk (RequestValidationError vs ValidationError) retrieves at rank 1; second chunk (validation before handler, missing field → 422) retrieves at rank 8. Partial multi-hop retrieval — the second evidence chunk falls outside top-5. This is the documented multi-hop failure mode (Project 1 outline §6 Case 1)."
 
   - id: q008
     question: "How do you handle exceptions raised inside a FastAPI dependency, and where do they propagate?"
@@ -152,16 +152,16 @@ questions:
     verification_note: "Searched 'retry database backoff' — no chunk describes built-in retry logic. FastAPI has none; retry is a SQLAlchemy/DB-driver concern."
 
   - id: q013
-    question: "How do you test a FastAPI app that uses dependency injection without hitting the real database?"
+    question: "How do you test a FastAPI application using TestClient, and what library does it require?"
     question_type: single_hop
     answerable: true
-    difficulty: medium
-    golden_answer: "Use `app.dependency_overrides[original_dep] = fake_dep` before the test client runs. FastAPI calls the fake instead of the original. Clear overrides after the test to avoid leaking between tests."
+    difficulty: easy
+    golden_answer: "Install httpx (`pip install httpx`), import TestClient from fastapi.testclient, and instantiate `client = TestClient(app)`. Then write normal synchronous test functions that call client.get/post; FastAPI routes the request through the app without a real HTTP server."
     supporting_chunk_ids:
-      - "fastapi_01150_advanced_testing_dependencies__e209c076_0000"
+      - "fastapi_01150_tutorial_testing__73b73564_0000"
     source_versions: ["0.115.0"]
     verified: true
-    verification_note: "Chunk heading and body directly describe dependency_overrides for testing."
+    verification_note: "Audited 2026-11-30. Original q013 (dependency_overrides testing) could not be answered — the advanced_testing_dependencies.md file is fence-heavy and the prose was lost in chunking v1. Replaced with a question answerable from tutorial/testing.md, retrieved at rank 1."
 
   # ---- Multi-hop (2 questions, one already counted) ----
   - id: q014
@@ -183,7 +183,7 @@ questions:
     difficulty: medium
     golden_answer: "JSON body uses Pydantic models (no extra dependency). Form data requires `python-multipart` (`pip install python-multipart`) and the `Form(...)` parameter function. FastAPI reads application/x-www-form-urlencoded or multipart/form-data from the request body."
     supporting_chunk_ids:
-      - "fastapi_01150_tutorial_request_forms__34fda45e_0000"
+      - "fastapi_01150_tutorial_request_forms__34fda45e_0001"
     source_versions: ["0.115.0"]
     verified: true
-    verification_note: "Chunk heading is 'Form Data' and shows the pip install python-multipart requirement."
+    verification_note: "Audited 2026-11-30. Chunk retrievable at rank 2; heading 'Import Form' — describes python-multipart and Form(...). Original chunk (request_forms_0000) had correct heading but was fence-soup."

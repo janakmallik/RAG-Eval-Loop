@@ -1,0 +1,550 @@
+[
+  {
+    "id": "q001",
+    "question": "How do you declare a dependency in FastAPI using the Depends function?",
+    "question_type": "single_hop",
+    "supporting": [
+      {
+        "chunk_id": "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0003",
+        "found": true,
+        "heading": "Classes as Dependencies > A `dict` from the previous example",
+        "source_path": "tutorial/dependencies/classes-as-dependencies.md",
+        "version": "0.115.0",
+        "text": "Classes as Dependencies > A `dict` from the previous example  ```  ////  //// tab | Python 3.9+  ```Python hl_lines=\"19\"  ```  ////  //// tab | Python 3.8+  ```Python hl_lines=\"20\"  ```  ////  //// ta..."
+      }
+    ],
+    "supporting_hits_in_top10": [],
+    "top10": [
+      {
+        "rank": 1,
+        "chunk_id": "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003",
+        "heading": "",
+        "source_path": "advanced/security/oauth2-scopes.md",
+        "version": "0.165.0",
+        "rerank_score": 0.9700134939339985,
+        "text": "` can also declare sub-dependencies, not only with `Depends` but also with `Security`. Declaring its own sub-dependency function (`get_current_user`), and more scope requirements.  In this case, it re..."
+      },
+      {
+        "rank": 2,
+        "chunk_id": "fastapi_01150_advanced_security_oauth2_scopes__4f25dce1_0003",
+        "heading": "OAuth2 scopes > Global view",
+        "source_path": "advanced/security/oauth2-scopes.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9658351844920307,
+        "text": "OAuth2 scopes > Global view  ```  ////  ## Declare scopes in *path operations* and dependencies  Now we declare that the *path operation* for `/users/me/items/` requires the scope `items`.  For this, ..."
+      },
+      {
+        "rank": 3,
+        "chunk_id": "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0002",
+        "heading": "",
+        "source_path": "advanced/security/oauth2-scopes.md",
+        "version": "0.165.0",
+        "rerank_score": 0.9571177628369031,
+        "text": ": `me` and `items`.  This is the same mechanism used when you give permissions while logging in with Facebook, Google, GitHub, etc:  <img src=\"/img/tutorial/security/image11.png\">  ## JWT token with s..."
+      },
+      {
+        "rank": 4,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0005",
+        "heading": "Classes as Dependencies > A `dict` from the previous example",
+        "source_path": "tutorial/dependencies/classes-as-dependencies.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9558990874315896,
+        "text": "Classes as Dependencies > A `dict` from the previous example  ```  ////  **FastAPI** provides a shortcut for these cases, in where the dependency is *specifically* a class that **FastAPI** will \"call\"..."
+      },
+      {
+        "rank": 5,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+        "heading": "Dependencies > First Steps > Create a dependency, or \"dependable\"",
+        "source_path": "tutorial/dependencies/index.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9473810466522863,
+        "text": "Dependencies > First Steps > Create a dependency, or \"dependable\"  ```  ////  Although you use `Depends` in the parameters of your function the same way you use `Body`, `Query`, etc, `Depends` works a..."
+      },
+      {
+        "rank": 6,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_index__a2c6107d_0004",
+        "heading": "Dependencies > First Steps > Create a dependency, or \"dependable\"",
+        "source_path": "tutorial/dependencies/index.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9405717789263597,
+        "text": "Dependencies > First Steps > Create a dependency, or \"dependable\"  ```  ////  /// tip  This is just standard Python, it's called a \"type alias\", it's actually not specific to **FastAPI**.  But because..."
+      },
+      {
+        "rank": 7,
+        "chunk_id": "discussion_12549_0000",
+        "heading": "Allow Depends in APIRouter to Share Dependency Object Across All Route Functions",
+        "source_path": "discussions.jsonl#12549",
+        "version": "discussions",
+        "rerank_score": 0.9136765234137297,
+        "text": "Allow Depends in APIRouter to Share Dependency Object Across All Route Functions  # Allow Depends in APIRouter to Share Dependency Object Across All Route Functions  FastAPI is focusing on giving us t..."
+      },
+      {
+        "rank": 8,
+        "chunk_id": "fastapi_01650_tutorial_security_get_current_user__de3ba2bc_0001",
+        "heading": "",
+        "source_path": "tutorial/security/get-current-user.md",
+        "version": "0.165.0",
+        "rerank_score": 0.8714748610635069,
+        "text": "in the *path operation*:  {* ../../docs_src/security/tutorial002.py hl[31] *}  Notice that we declare the type of `current_user` as the Pydantic model `User`.  This will help us inside of the function..."
+      },
+      {
+        "rank": 9,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0004",
+        "heading": "Classes as Dependencies > A `dict` from the previous example",
+        "source_path": "tutorial/dependencies/classes-as-dependencies.md",
+        "version": "0.115.0",
+        "rerank_score": 0.8693822533293992,
+        "text": "Classes as Dependencies > A `dict` from the previous example  ```  ////  ...doesn't have any special meaning for **FastAPI**. FastAPI won't use it for data conversion, validation, etc. (as it is using..."
+      },
+      {
+        "rank": 10,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002",
+        "heading": "Sub-dependencies > First dependency \"dependable\"",
+        "source_path": "tutorial/dependencies/sub-dependencies.md",
+        "version": "0.115.0",
+        "rerank_score": 0.8431216547086122,
+        "text": "Sub-dependencies > First dependency \"dependable\"  ```  ## Using the same dependency multiple times  If one of your dependencies is declared multiple times for the same *path operation*, for example, m..."
+      }
+    ]
+  },
+  {
+    "id": "q006",
+    "question": "How do FastAPI dependencies with yield interact with database session cleanup, and what happens if the session isn't closed?",
+    "question_type": "single_hop",
+    "supporting": [
+      {
+        "chunk_id": "fastapi_01150_tutorial_sql_databases__3bb7a184_0013",
+        "found": true,
+        "heading": "SQL (Relational) Databases > Create the SQLAlchemy parts > Import the SQLAlchemy parts",
+        "source_path": "tutorial/sql-databases.md",
+        "version": "0.115.0",
+        "text": "SQL (Relational) Databases > Create the SQLAlchemy parts > Import the SQLAlchemy parts  ```  ////  We are creating the database session before each request in the dependency with `yield`, and then clo..."
+      }
+    ],
+    "supporting_hits_in_top10": [],
+    "top10": [
+      {
+        "rank": 1,
+        "chunk_id": "discussion_13344_0000",
+        "heading": "Exception in StreamingResponse will cause SQLAlchemy session not closed",
+        "source_path": "discussions.jsonl#13344",
+        "version": "discussions",
+        "rerank_score": 0.8444090059229068,
+        "text": "Exception in StreamingResponse will cause SQLAlchemy session not closed  # Exception in StreamingResponse will cause SQLAlchemy session not closed  Can't reproduce the error you mentioned. But in gene..."
+      },
+      {
+        "rank": 2,
+        "chunk_id": "discussion_13344_0001",
+        "heading": "Exception in StreamingResponse will cause SQLAlchemy session not closed",
+        "source_path": "discussions.jsonl#13344",
+        "version": "discussions",
+        "rerank_score": 0.8062431344561782,
+        "text": "Exception in StreamingResponse will cause SQLAlchemy session not closed  from fastapi import FastAPI from fastapi import Depends from fastapi.responses import StreamingResponse from sqlalchemy.orm imp..."
+      },
+      {
+        "rank": 3,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006",
+        "heading": "Dependencies with yield > A database dependency with `yield`",
+        "source_path": "tutorial/dependencies/dependencies-with-yield.md",
+        "version": "0.115.0",
+        "rerank_score": 0.7862948141960816,
+        "text": "Dependencies with yield > A database dependency with `yield`  ```  Underneath, the `open(\"./somefile.txt\")` creates an object that is called a \"Context Manager\".  When the `with` block finishes, it ma..."
+      },
+      {
+        "rank": 4,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+        "heading": "Dependencies with yield > A database dependency with `yield`",
+        "source_path": "tutorial/dependencies/dependencies-with-yield.md",
+        "version": "0.115.0",
+        "rerank_score": 0.7659436805244414,
+        "text": "Dependencies with yield > A database dependency with `yield`  ```  /// info  Only **one response** will be sent to the client. It might be one of the error responses or it will be the response from th..."
+      },
+      {
+        "rank": 5,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+        "heading": "Dependencies with yield > A database dependency with `yield`",
+        "source_path": "tutorial/dependencies/dependencies-with-yield.md",
+        "version": "0.115.0",
+        "rerank_score": 0.7297124307414513,
+        "text": "Dependencies with yield > A database dependency with `yield`  ```  The yielded value is what is injected into *path operations* and other dependencies:  ```Python hl_lines=\"4\"  ```  The code following..."
+      },
+      {
+        "rank": 6,
+        "chunk_id": "fastapi_01150_tutorial_sql_databases__3bb7a184_0016",
+        "heading": "SQL (Relational) Databases > Create the SQLAlchemy parts > Import the SQLAlchemy parts",
+        "source_path": "tutorial/sql-databases.md",
+        "version": "0.115.0",
+        "rerank_score": 0.6552257197361661,
+        "text": "SQL (Relational) Databases > Create the SQLAlchemy parts > Import the SQLAlchemy parts  ```  </div>  And then, you can open your browser at <a href=\"http://127.0.0.1:8000/docs\" class=\"external-link\" t..."
+      },
+      {
+        "rank": 7,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003",
+        "heading": "Dependencies with yield > A database dependency with `yield`",
+        "source_path": "tutorial/dependencies/dependencies-with-yield.md",
+        "version": "0.115.0",
+        "rerank_score": 0.6143361625798912,
+        "text": "Dependencies with yield > A database dependency with `yield`  ```  ////  An alternative you could use to catch exceptions (and possibly also raise another `HTTPException`) is to create a [Custom Excep..."
+      },
+      {
+        "rank": 8,
+        "chunk_id": "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0002",
+        "heading": "Dependencies with yield > A database dependency with `yield`",
+        "source_path": "tutorial/dependencies/dependencies-with-yield.md",
+        "version": "0.115.0",
+        "rerank_score": 0.5914872947607338,
+        "text": "Dependencies with yield > A database dependency with `yield`  ```  ////  The same way, you could have some dependencies with `yield` and some other dependencies with `return`, and have some of those d..."
+      },
+      {
+        "rank": 9,
+        "chunk_id": "fastapi_01150_tutorial_sql_databases__3bb7a184_0018",
+        "heading": "SQL (Relational) Databases > Create the SQLAlchemy parts > Import the SQLAlchemy parts",
+        "source_path": "tutorial/sql-databases.md",
+        "version": "0.115.0",
+        "rerank_score": 0.5882388084489221,
+        "text": "SQL (Relational) Databases > Create the SQLAlchemy parts > Import the SQLAlchemy parts  ```  ////  /// info  We put the creation of the `SessionLocal()` and handling of the requests in a `try` block. ..."
+      },
+      {
+        "rank": 10,
+        "chunk_id": "fastapi_01150_tutorial_sql_databases__3bb7a184_0019",
+        "heading": "SQL (Relational) Databases > Create the SQLAlchemy parts > Import the SQLAlchemy parts",
+        "source_path": "tutorial/sql-databases.md",
+        "version": "0.115.0",
+        "rerank_score": 0.5882388084489221,
+        "text": "SQL (Relational) Databases > Create the SQLAlchemy parts > Import the SQLAlchemy parts  ```  ////  /// info  We put the creation of the `SessionLocal()` and handling of the requests in a `try` block. ..."
+      }
+    ]
+  },
+  {
+    "id": "q007",
+    "question": "If a client sends an invalid value to a Pydantic-typed endpoint, what HTTP status code does FastAPI return, and does the endpoint function still execute?",
+    "question_type": "multi_hop",
+    "supporting": [
+      {
+        "chunk_id": "discussion_16794_0001",
+        "found": true,
+        "heading": "pydantic form validation if a file is included in the form",
+        "source_path": "discussions.jsonl#16794",
+        "version": "discussions",
+        "text": "pydantic form validation if a file is included in the form  for multiple files  class UserCreateResponse(BaseModel):     username: str     email: str     filename: str | None     content_type: str | N..."
+      },
+      {
+        "chunk_id": "discussion_15743_0001",
+        "found": true,
+        "heading": "Form with optional Email fails, what is the best practise here?",
+        "source_path": "discussions.jsonl#15743",
+        "version": "discussions",
+        "text": "Form with optional Email fails, what is the best practise here?  6)] | None, BeforeValidator(empty_to_none) ]  class Ce(BaseModel):     # Use your clean, reusable type here     x: OptionalEmail = None..."
+      }
+    ],
+    "supporting_hits_in_top10": [],
+    "top10": [
+      {
+        "rank": 1,
+        "chunk_id": "fastapi_01150_tutorial_handling_errors__567f9415_0003",
+        "heading": "Handling Errors > Use `HTTPException` > Import `HTTPException`",
+        "source_path": "tutorial/handling-errors.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9173026573249612,
+        "text": "Handling Errors > Use `HTTPException` > Import `HTTPException`  ```  #### `RequestValidationError` vs `ValidationError`  /// warning  These are technical details that you might skip if it's not import..."
+      },
+      {
+        "rank": 2,
+        "chunk_id": "fastapi_01150_tutorial_response_status_code__5d954932_0000",
+        "heading": "Response Status Code",
+        "source_path": "tutorial/response-status-code.md",
+        "version": "0.115.0",
+        "rerank_score": 0.7989721787640361,
+        "text": "Response Status Code  ```  /// note  Notice that `status_code` is a parameter of the \"decorator\" method (`get`, `post`, etc). Not of your *path operation function*, like all the parameters and body.  ..."
+      },
+      {
+        "rank": 3,
+        "chunk_id": "fastapi_01650_tutorial_response_status_code__5d954932_0000",
+        "heading": "",
+        "source_path": "tutorial/response-status-code.md",
+        "version": "0.165.0",
+        "rerank_score": 0.7521946477470195,
+        "text": "# Response Status Code { #response-status-code }  The same way you can specify a response model, you can also declare the HTTP status code used for the response with the parameter `status_code` in any..."
+      },
+      {
+        "rank": 4,
+        "chunk_id": "fastapi_01650_how_to_authentication_error_status_code__b13595e1_0000",
+        "heading": "",
+        "source_path": "how-to/authentication-error-status-code.md",
+        "version": "0.165.0",
+        "rerank_score": 0.7367795576803814,
+        "text": "# Use Old 403 Authentication Error Status Codes { #use-old-403-authentication-error-status-codes }  Before FastAPI version `0.122.0`, when the integrated security utilities returned an error to the cl..."
+      },
+      {
+        "rank": 5,
+        "chunk_id": "fastapi_01650_advanced_response_change_status_code__c4586023_0000",
+        "heading": "",
+        "source_path": "advanced/response-change-status-code.md",
+        "version": "0.165.0",
+        "rerank_score": 0.7065955179610504,
+        "text": "# Response - Change Status Code { #response-change-status-code }  You probably read before that you can set a default [Response Status Code](../tutorial/response-status-code.md).  But in some cases yo..."
+      },
+      {
+        "rank": 6,
+        "chunk_id": "discussion_13336_0001",
+        "heading": "How does async __call__ work in HTTPBearer and where is it invoked?",
+        "source_path": "discussions.jsonl#13336",
+        "version": "discussions",
+        "rerank_score": 0.6746938267341619,
+        "text": "How does async __call__ work in HTTPBearer and where is it invoked?  \":         raise HTTPException(status_code=403, detail=\"Invalid user\")  security = ValidateHTTPBearer(     scheme_name=\"SomeBearer\"..."
+      },
+      {
+        "rank": 7,
+        "chunk_id": "discussion_14601_0000",
+        "heading": "Query Params doesn't seem to work with pydantic: @field_validator(mode=\"before\")",
+        "source_path": "discussions.jsonl#14601",
+        "version": "discussions",
+        "rerank_score": 0.4790619345801735,
+        "text": "Query Params doesn't seem to work with pydantic: @field_validator(mode=\"before\")  # Query Params doesn't seem to work with pydantic: @field_validator(mode=\"before\")  Using Pydantic model to declare Qu..."
+      },
+      {
+        "rank": 8,
+        "chunk_id": "fastapi_01150_tutorial_response_model__b0fc1146_0001",
+        "heading": "Response Model - Return Type",
+        "source_path": "tutorial/response-model.md",
+        "version": "0.115.0",
+        "rerank_score": 0.2963487053551537,
+        "text": "Response Model - Return Type  ```  ////  FastAPI will use this return type to:  * **Validate** the returned data.     * If the data is invalid (e.g. you are missing a field), it means that *your* app ..."
+      },
+      {
+        "rank": 9,
+        "chunk_id": "fastapi_01150_tutorial_handling_errors__567f9415_0000",
+        "heading": "Handling Errors > Use `HTTPException` > Import `HTTPException`",
+        "source_path": "tutorial/handling-errors.md",
+        "version": "0.115.0",
+        "rerank_score": 0.28507331753216064,
+        "text": "Handling Errors > Use `HTTPException` > Import `HTTPException`  ```  ### Raise an `HTTPException` in your code  `HTTPException` is a normal Python exception with additional data relevant for APIs.  Be..."
+      },
+      {
+        "rank": 10,
+        "chunk_id": "fastapi_01150_tutorial_body__d1bfcec7_0001",
+        "heading": "Request Body > Import Pydantic's `BaseModel`",
+        "source_path": "tutorial/body.md",
+        "version": "0.115.0",
+        "rerank_score": 0.24562746380378328,
+        "text": "Request Body > Import Pydantic's `BaseModel`  ```  ////  ...and declare its type as the model you created, `Item`.  ## Results  With just that Python type declaration, **FastAPI** will:  * Read the bo..."
+      }
+    ]
+  },
+  {
+    "id": "q013",
+    "question": "How do you test a FastAPI app that uses dependency injection without hitting the real database?",
+    "question_type": "single_hop",
+    "supporting": [
+      {
+        "chunk_id": "fastapi_01150_advanced_testing_dependencies__e209c076_0000",
+        "found": true,
+        "heading": "Testing Dependencies with Overrides > Overriding dependencies during testing > Use the `app.dependency_overrides` attribute",
+        "source_path": "advanced/testing-dependencies.md",
+        "version": "0.115.0",
+        "text": "Testing Dependencies with Overrides > Overriding dependencies during testing > Use the `app.dependency_overrides` attribute  ```  ////  //// tab | Python 3.9+  ```Python hl_lines=\"28-29  32\"  ```  ///..."
+      }
+    ],
+    "supporting_hits_in_top10": [],
+    "top10": [
+      {
+        "rank": 1,
+        "chunk_id": "fastapi_01150_tutorial_testing__73b73564_0000",
+        "heading": "Testing > Using `TestClient`",
+        "source_path": "tutorial/testing.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9027811572378382,
+        "text": "Testing > Using `TestClient`  ```console $ pip install httpx ```  ```  /// tip  Notice that the testing functions are normal `def`, not `async def`.  And the calls to the client are also normal calls,..."
+      },
+      {
+        "rank": 2,
+        "chunk_id": "discussion_13097_0001",
+        "heading": "Dependency injection seems to waste memory",
+        "source_path": "discussions.jsonl#13097",
+        "version": "discussions",
+        "rerank_score": 0.7490872131147275,
+        "text": "Dependency injection seems to waste memory  (a: AA):     log.debug(f\"a_function {a}\")     return {\"Hello\": f\"{a}\"}  @app.get(\"/foo\") async def foo():     return {\"Hello\": \"Foo\"}  with cache: DEBUG:app..."
+      },
+      {
+        "rank": 3,
+        "chunk_id": "discussion_13097_0000",
+        "heading": "Dependency injection seems to waste memory",
+        "source_path": "discussions.jsonl#13097",
+        "version": "discussions",
+        "rerank_score": 0.5700321739161179,
+        "text": "Dependency injection seems to waste memory  # Dependency injection seems to waste memory  according to this part of the docs:  If one of your dependencies is declared multiple times for the same path ..."
+      },
+      {
+        "rank": 4,
+        "chunk_id": "fastapi_01150_how_to_sql_databases_peewee__59d9cb51_0010",
+        "heading": "Something goes here",
+        "source_path": "how-to/sql-databases-peewee.md",
+        "version": "0.115.0",
+        "rerank_score": 0.5624769346898182,
+        "text": "Something goes here  ```  ## Testing Peewee with async  This example includes an extra *path operation* that simulates a long processing request with `time.sleep(sleep_time)`.  It will have the databa..."
+      },
+      {
+        "rank": 5,
+        "chunk_id": "fastapi_01650_tutorial_security_get_current_user__de3ba2bc_0001",
+        "heading": "",
+        "source_path": "tutorial/security/get-current-user.md",
+        "version": "0.165.0",
+        "rerank_score": 0.548613036934388,
+        "text": "in the *path operation*:  {* ../../docs_src/security/tutorial002.py hl[31] *}  Notice that we declare the type of `current_user` as the Pydantic model `User`.  This will help us inside of the function..."
+      },
+      {
+        "rank": 6,
+        "chunk_id": "fastapi_01150_tutorial_security_get_current_user__de3ba2bc_0003",
+        "heading": "Get Current User",
+        "source_path": "tutorial/security/get-current-user.md",
+        "version": "0.115.0",
+        "rerank_score": 0.5318780878530489,
+        "text": "Get Current User  ```  ////  Notice that we declare the type of `current_user` as the Pydantic model `User`.  This will help us inside of the function with all the completion and type checks.  /// tip..."
+      },
+      {
+        "rank": 7,
+        "chunk_id": "discussion_13964_0000",
+        "heading": "Using query parameter models with dependency injection",
+        "source_path": "discussions.jsonl#13964",
+        "version": "discussions",
+        "rerank_score": 0.502763720022158,
+        "text": "Using query parameter models with dependency injection  # Using query parameter models with dependency injection  There is one hacky way. It's based on the fact that if you declare 2 endpoints with th..."
+      },
+      {
+        "rank": 8,
+        "chunk_id": "discussion_12939_0000",
+        "heading": "Dependency Injection and Field Validation",
+        "source_path": "discussions.jsonl#12939",
+        "version": "discussions",
+        "rerank_score": 0.44459491166375426,
+        "text": "Dependency Injection and Field Validation  # Dependency Injection and Field Validation  There is no way to specify the order in which dependencies will be solved in FastAPI. But it's not a problem wit..."
+      },
+      {
+        "rank": 9,
+        "chunk_id": "discussion_13658_0001",
+        "heading": "Performance of FastAPI with dependencies",
+        "source_path": "discussions.jsonl#13658",
+        "version": "discussions",
+        "rerank_score": 0.33252711906913074,
+        "text": "Performance of FastAPI with dependencies  100 ):     env = _get_env_settings()     return {         \"env\": env,         \"q\": q,         \"skip\": skip,         \"limit\": limit,     }  @app.get(\"/users-wi..."
+      },
+      {
+        "rank": 10,
+        "chunk_id": "fastapi_01650_index__b8d322cc_0005",
+        "heading": "FastAPI { #fastapi } > Example { #example } > Create it { #create-it }",
+        "source_path": "index.md",
+        "version": "0.165.0",
+        "rerank_score": 0.3143661916558351,
+        "text": "FastAPI { #fastapi } > Example { #example } > Create it { #create-it }  ```  </div>  The CLI will automatically detect your FastAPI application and deploy it to the cloud. If you are not logged in, yo..."
+      }
+    ]
+  },
+  {
+    "id": "q015",
+    "question": "How does FastAPI handle form data vs JSON body, and what extra dependency is needed for form parsing?",
+    "question_type": "single_hop",
+    "supporting": [
+      {
+        "chunk_id": "fastapi_01150_tutorial_request_forms__34fda45e_0000",
+        "found": true,
+        "heading": "Form Data",
+        "source_path": "tutorial/request-forms.md",
+        "version": "0.115.0",
+        "text": "Form Data  ```console $ pip install python-multipart ```  ```  ////  //// tab | Python 3.8+  ```Python hl_lines=\"1\"  ```  ////  //// tab | Python 3.8+ non-Annotated  /// tip  Prefer to use the `Annota..."
+      }
+    ],
+    "supporting_hits_in_top10": [],
+    "top10": [
+      {
+        "rank": 1,
+        "chunk_id": "fastapi_01150_tutorial_request_files__857603ce_0004",
+        "heading": "Request Files > Import `File`",
+        "source_path": "tutorial/request-files.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9078038011721642,
+        "text": "Request Files > Import `File`  ```  /// note | \"`async` Technical Details\"  When you use the `async` methods, **FastAPI** runs the file methods in a threadpool and awaits for them.  ///  /// note | \"S..."
+      },
+      {
+        "rank": 2,
+        "chunk_id": "fastapi_01150_tutorial_request_forms__34fda45e_0001",
+        "heading": "Form Data > Import `Form`",
+        "source_path": "tutorial/request-forms.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9026096017480523,
+        "text": "Form Data > Import `Form`  ```  ////  For example, in one of the ways the OAuth2 specification can be used (called \"password flow\") it is required to send a `username` and `password` as form fields.  ..."
+      },
+      {
+        "rank": 3,
+        "chunk_id": "fastapi_01150_tutorial_request_forms__34fda45e_0002",
+        "heading": "Form Data > Import `Form`",
+        "source_path": "tutorial/request-forms.md",
+        "version": "0.115.0",
+        "rerank_score": 0.9026096017480523,
+        "text": "Form Data > Import `Form`  ```  ////  For example, in one of the ways the OAuth2 specification can be used (called \"password flow\") it is required to send a `username` and `password` as form fields.  ..."
+      },
+      {
+        "rank": 4,
+        "chunk_id": "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0001",
+        "heading": "Request Forms and Files > Import `File` and `Form`",
+        "source_path": "tutorial/request-forms-and-files.md",
+        "version": "0.115.0",
+        "rerank_score": 0.7970833682925155,
+        "text": "Request Forms and Files > Import `File` and `Form`  ```  ////  The files and form fields will be uploaded as form data and you will receive the files and form fields.  And you can declare some of the ..."
+      },
+      {
+        "rank": 5,
+        "chunk_id": "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0000",
+        "heading": "Request Forms and Files",
+        "source_path": "tutorial/request-forms-and-files.md",
+        "version": "0.115.0",
+        "rerank_score": 0.7794897418544618,
+        "text": "Request Forms and Files  ```console $ pip install python-multipart ```  ```  ////  //// tab | Python 3.8+  ```Python hl_lines=\"1\"  ```  ////  //// tab | Python 3.8+ non-Annotated  /// tip  Prefer to u..."
+      },
+      {
+        "rank": 6,
+        "chunk_id": "discussion_13467_0000",
+        "heading": "Cannot use Body (pydantic schemas)  and file upload together in an API",
+        "source_path": "discussions.jsonl#13467",
+        "version": "discussions",
+        "rerank_score": 0.7192850455267539,
+        "text": "Cannot use Body (pydantic schemas)  and file upload together in an API  # Cannot use Body (pydantic schemas)  and file upload together in an API  Hello @kjathar123, Your Pydantic model is expecting an..."
+      },
+      {
+        "rank": 7,
+        "chunk_id": "fastapi_01150_tutorial_body_multiple_params__6da0a4d5_0001",
+        "heading": "Body - Multiple Parameters > Mix `Path`, `Query` and body parameters",
+        "source_path": "tutorial/body-multiple-params.md",
+        "version": "0.115.0",
+        "rerank_score": 0.6575384268506705,
+        "text": "Body - Multiple Parameters > Mix `Path`, `Query` and body parameters  ```  /// note  Notice that even though the `item` was declared the same way as before, it is now expected to be inside of the body..."
+      },
+      {
+        "rank": 8,
+        "chunk_id": "discussion_13808_0000",
+        "heading": "in depends, cannot request.body() when using UploadFile",
+        "source_path": "discussions.jsonl#13808",
+        "version": "discussions",
+        "rerank_score": 0.6567683491207368,
+        "text": "in depends, cannot request.body() when using UploadFile  # in depends, cannot request.body() when using UploadFile  Hi, since you're using an UploadFile, FastAPI/Starlette will interpret and store you..."
+      },
+      {
+        "rank": 9,
+        "chunk_id": "fastapi_01150_index__b8d322cc_0005",
+        "heading": "FastAPI > Example > Create it",
+        "source_path": "index.md",
+        "version": "0.115.0",
+        "rerank_score": 0.5711687202415311,
+        "text": "FastAPI > Example > Create it  ```  ...and see how your editor will auto-complete the attributes and know their types:  ![editor support](https://fastapi.tiangolo.com/img/vscode-completion.png)  For a..."
+      },
+      {
+        "rank": 10,
+        "chunk_id": "fastapi_01150_tutorial_body_nested_models__ac5630b6_0002",
+        "heading": "Body - Nested Models > List fields",
+        "source_path": "tutorial/body-nested-models.md",
+        "version": "0.115.0",
+        "rerank_score": 0.551392567280488,
+        "text": "Body - Nested Models > List fields  ```  ////  This would mean that **FastAPI** would expect a body similar to:  ```JSON  ```  Again, doing just that declaration, with **FastAPI** you get:  * Editor s..."
+      }
+    ]
+  }
+]

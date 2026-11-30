@@ -1,0 +1,1021 @@
+{
+  "questions": [
+    "q001",
+    "q002",
+    "q003",
+    "q005",
+    "q006",
+    "q007",
+    "q008",
+    "q009",
+    "q010",
+    "q013",
+    "q014",
+    "q015"
+  ],
+  "aggregate": {
+    "Dense only": {
+      "n": 12,
+      "recall@5": 0.75,
+      "recall@10": 0.9583,
+      "mrr": 0.6181
+    },
+    "BM25 only": {
+      "n": 12,
+      "recall@5": 0.3333,
+      "recall@10": 0.5,
+      "mrr": 0.2479
+    },
+    "RRF": {
+      "n": 12,
+      "recall@5": 0.9583,
+      "recall@10": 0.9583,
+      "mrr": 0.4681
+    },
+    "RRF + Reranker": {
+      "n": 12,
+      "recall@5": 0.9167,
+      "recall@10": 0.9583,
+      "mrr": 0.5611
+    }
+  },
+  "per_question": {
+    "Dense only": {
+      "q001": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0004",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0005",
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002",
+          "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0005",
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+          "discussion_15204_0000",
+          "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0004",
+          "discussion_12939_0000",
+          "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.16666666666666666
+      },
+      "q002": {
+        "retrieved_top10": [
+          "discussion_13724_0000",
+          "discussion_12913_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0002",
+          "discussion_12913_0001",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01150_reference_background__67b2d397_0000",
+          "fastapi_01650_reference_background__67b2d397_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0003",
+          "discussion_14137_0000"
+        ],
+        "supporting": [
+          "discussion_12913_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "q003": {
+        "retrieved_top10": [
+          "discussion_14137_0000",
+          "discussion_14990_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0007",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0002",
+          "discussion_14137_0002",
+          "discussion_12917_0000"
+        ],
+        "supporting": [
+          "discussion_14137_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q005": {
+        "retrieved_top10": [
+          "discussion_12775_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0003",
+          "discussion_14137_0002",
+          "discussion_14137_0000",
+          "discussion_14137_0001",
+          "discussion_12917_0000"
+        ],
+        "supporting": [
+          "discussion_12775_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q006": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003",
+          "discussion_14137_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0007",
+          "discussion_14990_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0002",
+          "discussion_15353_0000",
+          "discussion_12779_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q007": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0003",
+          "fastapi_01650_how_to_authentication_error_status_code__b13595e1_0000",
+          "discussion_14478_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0008",
+          "fastapi_01650_tutorial_response_status_code__5d954932_0000",
+          "fastapi_01150_tutorial_body__d1bfcec7_0001",
+          "discussion_14601_0000",
+          "discussion_16395_0000",
+          "fastapi_01150_tutorial_response_status_code__5d954932_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_handling_errors__567f9415_0003",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q008": {
+        "retrieved_top10": [
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003",
+          "fastapi_01650_deployment_concepts__d99a9900_0005",
+          "discussion_12939_0000",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0002",
+          "discussion_13658_0001",
+          "fastapi_01650_index__b8d322cc_0006",
+          "fastapi_01650_index__b8d322cc_0005",
+          "discussion_16028_0000",
+          "fastapi_01650_about_index__3f2bca15_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "q009": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0004",
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002",
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "discussion_13097_0000",
+          "discussion_13097_0001",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0005",
+          "discussion_14990_0000",
+          "discussion_15204_0000",
+          "fastapi_01650_tutorial_dependencies_global_dependencie__22121411_0000",
+          "discussion_13245_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "q010": {
+        "retrieved_top10": [
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0000",
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0001",
+          "fastapi_01650_release_notes__efdf59e9_0004",
+          "fastapi_01150_tutorial_path_operation_configuration__82992d9d_0002",
+          "discussion_13637_0000",
+          "fastapi_01150_tutorial_first_steps__469d534c_0003",
+          "fastapi_01650_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_release_notes__efdf59e9_0004",
+          "fastapi_01150_tutorial_dependencies_dependencies_in_pa__157de3db_0000",
+          "fastapi_01150_advanced_openapi_callbacks__17fcface_0002"
+        ],
+        "supporting": [
+          "fastapi_01150_release_notes__efdf59e9_0004",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0001"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 0.5,
+        "rr": 0.125
+      },
+      "q013": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_testing__73b73564_0000",
+          "fastapi_01650_tutorial_testing__73b73564_0000",
+          "fastapi_01150_tutorial_testing__73b73564_0001",
+          "fastapi_01650_reference_testclient__22707101_0000",
+          "fastapi_01150_reference_testclient__22707101_0000",
+          "fastapi_01650_index__b8d322cc_0005",
+          "fastapi_01650_index__b8d322cc_0006",
+          "fastapi_01650_index__b8d322cc_0000",
+          "fastapi_01650_about_index__3f2bca15_0000",
+          "fastapi_01150_about_index__3f2bca15_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_testing__73b73564_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q014": {
+        "retrieved_top10": [
+          "discussion_12373_0000",
+          "discussion_13859_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0003",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0012",
+          "fastapi_01150_about_index__3f2bca15_0000",
+          "fastapi_01650_about_index__3f2bca15_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0009",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0013",
+          "fastapi_01650_reference_response__93abdf2c_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.125
+      },
+      "q015": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_request_files__857603ce_0004",
+          "fastapi_01150_tutorial_request_forms__34fda45e_0001",
+          "fastapi_01150_tutorial_request_forms__34fda45e_0002",
+          "fastapi_01150_tutorial_body_nested_models__ac5630b6_0002",
+          "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0001",
+          "fastapi_01650_advanced_response_directly__cca12447_0002",
+          "fastapi_01650_advanced_stream_data__69d5136e_0000",
+          "fastapi_01650_about_index__3f2bca15_0000",
+          "fastapi_01150_about_index__3f2bca15_0000",
+          "fastapi_01150_tutorial_body_multiple_params__6da0a4d5_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_request_forms__34fda45e_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    },
+    "BM25 only": {
+      "q001": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+          "fastapi_01150_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "fastapi_01650_tutorial_security_get_current_user__de3ba2bc_0001",
+          "discussion_12549_0000",
+          "fastapi_01150_tutorial_security_get_current_user__de3ba2bc_0003",
+          "fastapi_01150_advanced_advanced_dependencies__bfce6502_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q002": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "discussion_16297_0000",
+          "discussion_13724_0000",
+          "discussion_12775_0000",
+          "fastapi_01150_async__29cbdc64_0003",
+          "fastapi_01150_async__29cbdc64_0004",
+          "fastapi_01650_async__29cbdc64_0003",
+          "fastapi_01650_async__29cbdc64_0004"
+        ],
+        "supporting": [
+          "discussion_12913_0000"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0
+      },
+      "q003": {
+        "retrieved_top10": [
+          "discussion_14137_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "discussion_13540_0000",
+          "discussion_14137_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0003",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0002"
+        ],
+        "supporting": [
+          "discussion_14137_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q005": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "fastapi_01650_tutorial_path_operation_configuration__82992d9d_0000",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0003",
+          "discussion_12775_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_python_types__79e74b3b_0000"
+        ],
+        "supporting": [
+          "discussion_12775_0000"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.125
+      },
+      "q006": {
+        "retrieved_top10": [
+          "discussion_13344_0000",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0018",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0019",
+          "discussion_15846_0000",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0011",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0016",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0010",
+          "discussion_13344_0001",
+          "discussion_12549_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0
+      },
+      "q007": {
+        "retrieved_top10": [
+          "discussion_13660_0000",
+          "fastapi_01150_tutorial_response_status_code__5d954932_0000",
+          "discussion_13336_0001",
+          "fastapi_01650_tutorial_response_status_code__5d954932_0000",
+          "discussion_13810_0000",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0000",
+          "fastapi_01650_advanced_response_change_status_code__c4586023_0000",
+          "discussion_15593_0001",
+          "discussion_12384_0000",
+          "discussion_13353_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_handling_errors__567f9415_0003",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0
+      },
+      "q008": {
+        "retrieved_top10": [
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006",
+          "discussion_12939_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "discussion_13283_0001",
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0000",
+          "discussion_13992_0000",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0002"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0
+      },
+      "q009": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0004",
+          "fastapi_01650_async__29cbdc64_0003",
+          "fastapi_01650_async__29cbdc64_0004",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "discussion_13097_0000",
+          "fastapi_01650_tutorial_dependencies_sub_dependencies__cbb21e68_0000",
+          "fastapi_01150_async__29cbdc64_0003",
+          "fastapi_01150_async__29cbdc64_0004",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0002",
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.1
+      },
+      "q010": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_handling_errors__567f9415_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0007",
+          "discussion_13660_0000",
+          "discussion_13238_0000",
+          "fastapi_01650_how_to_extending_openapi__746b008f_0000",
+          "fastapi_01150_tutorial_security_first_steps__b174b89f_0003",
+          "fastapi_01150_tutorial_response_status_code__5d954932_0000",
+          "discussion_15973_0000",
+          "fastapi_01650_tutorial_response_status_code__5d954932_0000",
+          "fastapi_01150_tutorial_security_first_steps__b174b89f_0002"
+        ],
+        "supporting": [
+          "fastapi_01150_release_notes__efdf59e9_0004",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0001"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0
+      },
+      "q013": {
+        "retrieved_top10": [
+          "fastapi_01650_deployment_index__e0794fa6_0000",
+          "fastapi_01150_tutorial_testing__73b73564_0002",
+          "fastapi_01150_deployment_index__e0794fa6_0000",
+          "fastapi_01150_tutorial_testing__73b73564_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0007",
+          "fastapi_01650_async__29cbdc64_0003",
+          "fastapi_01650_async__29cbdc64_0004",
+          "fastapi_01150_async__29cbdc64_0003",
+          "fastapi_01150_async__29cbdc64_0004",
+          "fastapi_01150_advanced_templates__f24ee808_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_testing__73b73564_0000"
+        ],
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0
+      },
+      "q014": {
+        "retrieved_top10": [
+          "discussion_12373_0000",
+          "discussion_12993_0000",
+          "discussion_12945_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0003",
+          "discussion_12232_0000",
+          "fastapi_01150_tutorial_first_steps__469d534c_0004",
+          "discussion_14169_0001",
+          "discussion_13723_0000",
+          "fastapi_01650_tutorial_response_model__b0fc1146_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.25
+      },
+      "q015": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_request_files__857603ce_0004",
+          "fastapi_01150_tutorial_request_forms__34fda45e_0001",
+          "fastapi_01150_tutorial_request_forms__34fda45e_0002",
+          "discussion_12961_0000",
+          "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0001",
+          "fastapi_01150_tutorial_request_form_models__1d958862_0001",
+          "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0000",
+          "discussion_13808_0000",
+          "discussion_13467_0000",
+          "discussion_13744_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_request_forms__34fda45e_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    },
+    "RRF": {
+      "q001": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0004",
+          "fastapi_01150_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002",
+          "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0005",
+          "fastapi_01150_advanced_advanced_dependencies__bfce6502_0001",
+          "discussion_12549_0000",
+          "fastapi_01150_tutorial_security_first_steps__b174b89f_0003",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0005"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q002": {
+        "retrieved_top10": [
+          "discussion_13724_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "discussion_12913_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "discussion_12775_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0002",
+          "discussion_16297_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0003"
+        ],
+        "supporting": [
+          "discussion_12913_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "q003": {
+        "retrieved_top10": [
+          "discussion_14137_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "discussion_14137_0002",
+          "discussion_14990_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "discussion_14137_0001",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0003"
+        ],
+        "supporting": [
+          "discussion_14137_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q005": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "discussion_12775_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0003",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0002",
+          "discussion_14137_0002",
+          "discussion_13724_0000",
+          "discussion_12913_0000"
+        ],
+        "supporting": [
+          "discussion_12775_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.25
+      },
+      "q006": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0007",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0018",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0019",
+          "discussion_15846_0000",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0011",
+          "discussion_12779_0000",
+          "discussion_13344_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "q007": {
+        "retrieved_top10": [
+          "fastapi_01650_tutorial_response_status_code__5d954932_0000",
+          "fastapi_01150_tutorial_response_status_code__5d954932_0000",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0003",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001",
+          "discussion_13660_0000",
+          "fastapi_01650_how_to_authentication_error_status_code__b13595e1_0000",
+          "discussion_13336_0001",
+          "discussion_14478_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0008",
+          "discussion_13810_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_handling_errors__567f9415_0003",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "q008": {
+        "retrieved_top10": [
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0001",
+          "discussion_12939_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "discussion_13872_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006",
+          "fastapi_01650_deployment_concepts__d99a9900_0005",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0002",
+          "discussion_13658_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.2
+      },
+      "q009": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0004",
+          "discussion_13097_0000",
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002",
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "discussion_12549_0000",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+          "fastapi_01650_async__29cbdc64_0003",
+          "fastapi_01650_async__29cbdc64_0004",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "discussion_13097_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "q010": {
+        "retrieved_top10": [
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0000",
+          "fastapi_01650_release_notes__efdf59e9_0004",
+          "fastapi_01150_release_notes__efdf59e9_0004",
+          "fastapi_01650_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0000",
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0001",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0007",
+          "discussion_13660_0000",
+          "fastapi_01150_tutorial_path_operation_configuration__82992d9d_0002",
+          "discussion_13238_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_release_notes__efdf59e9_0004",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0001"
+        ],
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "rr": 0.3333333333333333
+      },
+      "q013": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_testing__73b73564_0001",
+          "fastapi_01150_tutorial_testing__73b73564_0000",
+          "fastapi_01650_deployment_index__e0794fa6_0000",
+          "fastapi_01650_tutorial_testing__73b73564_0000",
+          "fastapi_01150_tutorial_testing__73b73564_0002",
+          "fastapi_01150_deployment_index__e0794fa6_0000",
+          "fastapi_01650_reference_testclient__22707101_0000",
+          "fastapi_01150_reference_testclient__22707101_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0007",
+          "fastapi_01650_index__b8d322cc_0005"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_testing__73b73564_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "q014": {
+        "retrieved_top10": [
+          "discussion_12373_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0003",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0013",
+          "discussion_13859_0000",
+          "discussion_12993_0000",
+          "discussion_12945_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0012",
+          "fastapi_01150_about_index__3f2bca15_0000",
+          "fastapi_01650_about_index__3f2bca15_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "q015": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_request_files__857603ce_0004",
+          "fastapi_01150_tutorial_request_forms__34fda45e_0001",
+          "fastapi_01150_tutorial_request_forms__34fda45e_0002",
+          "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0001",
+          "fastapi_01150_tutorial_body_nested_models__ac5630b6_0002",
+          "discussion_12961_0000",
+          "fastapi_01650_advanced_response_directly__cca12447_0002",
+          "fastapi_01150_tutorial_request_form_models__1d958862_0001",
+          "fastapi_01650_advanced_stream_data__69d5136e_0000",
+          "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_request_forms__34fda45e_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    },
+    "RRF + Reranker": {
+      "q001": {
+        "retrieved_top10": [
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "fastapi_01150_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0002",
+          "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0005",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0004",
+          "discussion_12549_0000",
+          "fastapi_01650_tutorial_security_get_current_user__de3ba2bc_0001",
+          "fastapi_01150_tutorial_dependencies_classes_as_depende__0594cd9f_0004",
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.2
+      },
+      "q002": {
+        "retrieved_top10": [
+          "discussion_12913_0000",
+          "discussion_13724_0000",
+          "discussion_12913_0001",
+          "discussion_13990_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "discussion_12917_0000",
+          "fastapi_01150_async__29cbdc64_0003",
+          "fastapi_01150_async__29cbdc64_0004",
+          "discussion_12775_0000"
+        ],
+        "supporting": [
+          "discussion_12913_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q003": {
+        "retrieved_top10": [
+          "discussion_14137_0000",
+          "discussion_14137_0001",
+          "discussion_14990_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "discussion_14137_0002",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0002",
+          "discussion_12917_0000"
+        ],
+        "supporting": [
+          "discussion_14137_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q005": {
+        "retrieved_top10": [
+          "discussion_12775_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0000",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0001",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0002",
+          "fastapi_01150_tutorial_background_tasks__766540ba_0003",
+          "fastapi_01650_tutorial_background_tasks__766540ba_0002",
+          "discussion_12917_0000",
+          "discussion_14137_0001",
+          "discussion_14137_0000"
+        ],
+        "supporting": [
+          "discussion_12775_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q006": {
+        "retrieved_top10": [
+          "discussion_13344_0000",
+          "discussion_13344_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0016",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0002",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0018",
+          "fastapi_01150_tutorial_sql_databases__3bb7a184_0019"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0006"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "q007": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_handling_errors__567f9415_0003",
+          "fastapi_01150_tutorial_response_status_code__5d954932_0000",
+          "fastapi_01650_tutorial_response_status_code__5d954932_0000",
+          "fastapi_01650_how_to_authentication_error_status_code__b13595e1_0000",
+          "fastapi_01650_advanced_response_change_status_code__c4586023_0000",
+          "discussion_13336_0001",
+          "discussion_14601_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0000",
+          "fastapi_01150_tutorial_body__d1bfcec7_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_handling_errors__567f9415_0003",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+        ],
+        "recall@5": 0.5,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "q008": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0005",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0002",
+          "discussion_13283_0001",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0002",
+          "discussion_13992_0000",
+          "discussion_12939_0000",
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0001",
+          "discussion_16028_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0003"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "q009": {
+        "retrieved_top10": [
+          "fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003",
+          "discussion_13097_0000",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "discussion_12549_0000",
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0004",
+          "fastapi_01150_tutorial_dependencies_dependencies_with___850237b1_0002",
+          "fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+          "discussion_14990_0000",
+          "discussion_13097_0001"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_dependencies_sub_dependencies__cbb21e68_0002"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.2
+      },
+      "q010": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_handling_errors__567f9415_0000",
+          "fastapi_01650_tutorial_dependencies_dependencies_with___850237b1_0000",
+          "fastapi_01150_release_notes__efdf59e9_0004",
+          "fastapi_01650_release_notes__efdf59e9_0004",
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0000",
+          "fastapi_01150_tutorial_security_first_steps__b174b89f_0002",
+          "fastapi_01150_tutorial_dependencies_dependencies_in_pa__157de3db_0000",
+          "fastapi_01150_tutorial_security_first_steps__b174b89f_0003",
+          "fastapi_01650_tutorial_dependencies_dependencies_in_pa__157de3db_0001",
+          "fastapi_01150_tutorial_path_operation_configuration__82992d9d_0002"
+        ],
+        "supporting": [
+          "fastapi_01150_release_notes__efdf59e9_0004",
+          "fastapi_01150_tutorial_handling_errors__567f9415_0001"
+        ],
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "rr": 0.3333333333333333
+      },
+      "q013": {
+        "retrieved_top10": [
+          "fastapi_01650_tutorial_testing__73b73564_0000",
+          "fastapi_01150_tutorial_testing__73b73564_0000",
+          "fastapi_01150_tutorial_testing__73b73564_0001",
+          "fastapi_01150_tutorial_testing__73b73564_0002",
+          "fastapi_01650_index__b8d322cc_0005",
+          "fastapi_01650_index__b8d322cc_0006",
+          "fastapi_01650_reference_testclient__22707101_0000",
+          "fastapi_01150_reference_testclient__22707101_0000",
+          "fastapi_01650_fastapi_cli__15e94337_0000",
+          "fastapi_01650_index__b8d322cc_0000"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_testing__73b73564_0000"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "q014": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_response_model__b0fc1146_0003",
+          "discussion_12373_0000",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0013",
+          "discussion_13859_0000",
+          "fastapi_01650_tutorial_response_model__b0fc1146_0001",
+          "fastapi_01650_tutorial_response_model__b0fc1146_0002",
+          "fastapi_01650_advanced_response_directly__cca12447_0002",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0012",
+          "fastapi_01150_tutorial_response_model__b0fc1146_0009"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_response_model__b0fc1146_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "q015": {
+        "retrieved_top10": [
+          "fastapi_01150_tutorial_request_files__857603ce_0004",
+          "fastapi_01150_tutorial_request_forms__34fda45e_0001",
+          "fastapi_01150_tutorial_request_forms__34fda45e_0002",
+          "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0001",
+          "fastapi_01150_tutorial_request_forms_and_files__e4945c56_0000",
+          "discussion_13467_0000",
+          "fastapi_01150_tutorial_body_multiple_params__6da0a4d5_0001",
+          "discussion_13808_0000",
+          "fastapi_01150_index__b8d322cc_0005",
+          "fastapi_01150_tutorial_body_nested_models__ac5630b6_0002"
+        ],
+        "supporting": [
+          "fastapi_01150_tutorial_request_forms__34fda45e_0001"
+        ],
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    }
+  },
+  "elapsed_sec": 76.93
+}
