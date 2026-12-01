@@ -283,3 +283,45 @@ Alternatives: OpenAI, Anthropic, local 3B on RTX 4050. DeepSeek chosen for cost 
 
 ---
 
+## ADR-013: Observability via Arize Phoenix (not Langfuse)
+
+**Date:** 2026-12-01
+**Status:** Accepted
+
+**Context:** The Project 1 outline requires trace evidence for failure stories — queries, retrieved chunks, model decisions, latency, token counts. Options evaluated: Langfuse (self-hosted or cloud), Arize Phoenix (self-hosted), plain OpenTelemetry exporter to stdout.
+
+**Decision:** Arize Phoenix, self-hosted via a single Docker container.
+
+| Aspect | Phoenix | Langfuse v3 self-hosted | Langfuse cloud |
+|---|---|---|---|
+| Containers | 1 | 7 (web, worker, ClickHouse, MinIO, Redis, Postgres, AI Gateway) | 0 (SaaS) |
+| Setup | 1 `docker run` | Compose + env + init | Account + API key |
+| Disk footprint | ~500 MB | ~980 MB | 0 |
+| Auth required | No (local) | Yes | Yes |
+| Cost | $0 | $0 | Free tier (limited) |
+| OTel native | Yes | Via OTLP | Via OTLP |
+
+**Why Phoenix:**
+- Single container — matches the project's "no extra infra" posture
+- No account, no API key
+- Native OTel: the app emits standard OTel spans; swapping backends later is a one-line change
+- The project uses tracing as **evidence**, not as a business dashboard — Phoenix's simpler UI is adequate
+
+**Why not Langfuse cloud:** it would require an account and API key for a feature that isn't the project's deliverable. Self-hosting the 7-container stack is overkill.
+
+**Why not OTel-to-stdout:** no UI, no query, no way to produce a screenshot for the README. Defeats the purpose.
+
+**Design constraints accepted:**
+
+1. **Tracing is env-gated** (`TRACING_ENABLED=1`, default off). The CI gate must not require Phoenix. Rationale documented in `docs/tracing.md`.
+2. **No prompt/completion text in spans** (deferred to Project 2). Current spans carry metadata (chunk IDs, counts, abstention flag) — enough for retrieval/abstention debugging, not enough for prompt-injection analysis.
+3. **`SimpleSpanProcessor`** — synchronous span export. Fine for 1–15 calls per run, not for high-throughput. Would switch to batch for a deployed API.
+4. **Local only** — no remote exporter. Trace data is ephemeral unless committed as `docs/traces/*.json`. One example is committed: `docs/traces/trace-example.json`.
+
+**Consequences:**
+- Failure stories in `docs/failure-analysis.md` can point at concrete traces (see Stories 1 and 3)
+- Future migration to Langfuse or a hosted OTel backend is a one-line change in `src/tracing.py` (swap the `register()` call)
+- No screenshot in the README yet (browser access from WSL2 pending); the committed JSON is the current evidence artifact
+
+---
+

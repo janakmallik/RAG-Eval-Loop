@@ -107,6 +107,35 @@ Response + Trace (Langfuse/Phoenix)
 4. **Qdrant is embedded on-disk** — single-process, not production-grade. Migration to Docker Qdrant container planned for Project 5 (High-Performance Inference Gateway).
 5. **No citation-grounded generation yet.** Retrieval pipeline returns chunks; the LLM layer that consumes them with citation + abstention instructions is not built.
 
+## Observability
+
+Every retrieval + generation call emits an OpenTelemetry span, captured by a self-hosted **Arize Phoenix** instance. Tracing is env-gated (`TRACING_ENABLED=1`, default off) so the CI gate and routine evals don't require Phoenix running.
+
+**What's traced:**
+
+| Span | Attributes |
+|---|---|
+| `retrieve` | query, k_final, rerank, dense/sparse/fused/final chunk counts, final chunk_ids |
+| `generate` | query, k_chunks, chunks.count, citations.count, abstained, answer.len |
+
+**Sample trace:** `docs/traces/trace-example.json` — a real captured trace showing a `generate` root span with a nested `retrieve` child span.
+
+**Reproduce:**
+
+```bash
+# Start Phoenix (single container)
+docker run -d --name phoenix -p 6006:6006 -p 4317:4317 \
+  -e PHOENIX_ENABLE_AUTH=false arizephoenix/phoenix:latest
+
+# Run with tracing enabled
+TRACING_ENABLED=1 python3 src/generate.py "How do you declare a dependency?"
+
+# Open UI
+open http://localhost:6006
+```
+
+Full design in `docs/tracing.md` and ADR-013.
+
 ## CI Gate
 
 Two-tier gate. Both must pass. Full pipeline (generation + judge) available on demand.
