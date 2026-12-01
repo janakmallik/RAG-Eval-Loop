@@ -1,0 +1,29 @@
+# Secrets
+.env
+.env.local
+
+# Large local artifacts
+corpus/chunks.jsonl
+corpus/embeddings.npy
+corpus/embedding_ids.json
+docker/qdrant_data/
+
+# Logs, caches
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Git
+.git/
+
+# Docs (not needed in image)
+docs/
+README.md
+LICENSE
+NOTICE
+
+# Test artifacts
+eval/*.json
+eval/audit_report.json
+Terminal_Log.md

@@ -46,10 +46,19 @@ RULES (strict):
 
 
 def _load_env_key() -> str:
-    """Load DEEPSEEK_API_KEY from .env in repo root."""
+    """Load DEEPSEEK_API_KEY from environment, or from .env as fallback."""
+    # Env var first (Docker: passed via env_file in docker-compose.yml)
+    key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if key:
+        return key
+
+    # Fallback: read .env (local development)
     env_path = Path(__file__).resolve().parents[1] / ".env"
     if not env_path.exists():
-        raise RuntimeError(f".env not found at {env_path}")
+        raise RuntimeError(
+            "DEEPSEEK_API_KEY not set in environment and .env not found. "
+            "Set DEEPSEEK_API_KEY or create .env with DEEPSEEK_API_KEY=sk-..."
+        )
     for line in env_path.read_text().splitlines():
         if line.startswith("DEEPSEEK_API_KEY="):
             key = line.split("=", 1)[1].strip().strip('"').strip("'")
