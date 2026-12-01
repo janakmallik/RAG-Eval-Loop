@@ -17,6 +17,7 @@ from indexer import Indexer
 from io_utils import load_chunks
 from reranker import Reranker
 from rrf import reciprocal_rank_fusion
+from tracing import init_tracing, span
 
 
 class Retriever:
@@ -25,6 +26,7 @@ class Retriever:
         use_reranker: bool = True,
         chunks: list[dict] | None = None,
     ):
+        init_tracing()
         print("[retriever] initializing...", file=sys.stderr)
         self.chunks = chunks if chunks is not None else load_chunks()
         self.chunks_by_id = {c["chunk_id"]: c for c in self.chunks}
@@ -77,6 +79,21 @@ class Retriever:
         k_sparse: int = 20,
         k_fused: int = 20,
     ) -> list[dict]:
+        with span("retrieve", query=query[:200], k_final=k_final, rerank=rerank) as s:
+            return self._retrieve_inner(
+                query, k_final, rerank, k_dense, k_sparse, k_fused, s
+            )
+
+    def _retrieve_inner(
+        self,
+        query,
+        k_final,
+        rerank,
+        k_dense,
+        k_sparse,
+        k_fused,
+        s,
+    ) -> list[dict]:
         dense = self.dense_search(query, k=k_dense)
         sparse = self.sparse_search(query, k=k_sparse)
 
@@ -108,9 +125,17 @@ class Retriever:
             )
 
         if rerank and self.use_reranker:
-            reranked = self.reranker.rerank(query, candidates, k=k_final)
-            return reranked
-        return candidates[:k_final]
+            final = self.reranker.rerank(query, candidates, k=k_final)
+        else:
+            final = candidates[:k_final]
+
+        if s is not None:
+            s.set_attribute("chunks.dense", len(dense))
+            s.set_attribute("chunks.sparse", len(sparse))
+            s.set_attribute("chunks.fused", len(fused))
+            s.set_attribute("chunks.final", len(final))
+            s.set_attribute("chunk_ids.final", ",".join(r["chunk_id"] for r in final))
+        return final
 
     def close(self):
         self.indexer.close()

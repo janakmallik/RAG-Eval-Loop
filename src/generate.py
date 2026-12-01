@@ -17,6 +17,7 @@ import urllib.request
 from pathlib import Path
 
 from retrieve import Retriever
+from tracing import init_tracing, span
 
 # ---- API config ----
 
@@ -138,6 +139,7 @@ class Generator:
         retriever: Retriever | None = None,
         k_chunks: int = 5,
     ):
+        init_tracing()
         self.api_key = _load_env_key()
         self.retriever = (
             retriever if retriever is not None else Retriever(use_reranker=True)
@@ -146,33 +148,39 @@ class Generator:
         print(f"[generator] ready, k_chunks={k_chunks}", file=sys.stderr)
 
     def generate(self, query: str) -> dict:
-        # Retrieve
-        chunks = self.retriever.retrieve(query, k_final=self.k_chunks, rerank=True)
+        with span("generate", query=query[:200], k_chunks=self.k_chunks) as s:
+            # Retrieve (nested span created by Retriever.retrieve)
+            chunks = self.retriever.retrieve(query, k_final=self.k_chunks, rerank=True)
 
-        # Build messages
-        user_prompt = (
-            f"QUESTION: {query}\n\n"
-            f"RETRIEVED CHUNKS:\n{_format_chunks(chunks)}\n\n"
-            f"Answer according to the rules."
-        )
-        messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
-        ]
+            user_prompt = (
+                f"QUESTION: {query}\n\n"
+                f"RETRIEVED CHUNKS:\n{_format_chunks(chunks)}\n\n"
+                f"Answer according to the rules."
+            )
+            messages = [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ]
 
-        # Call
-        raw = _call_deepseek(self.api_key, messages)
-        parsed = _parse_response(raw)
+            raw = _call_deepseek(self.api_key, messages)
+            parsed = _parse_response(raw)
 
-        return {
-            "query": query,
-            "retrieved_chunk_ids": [c["chunk_id"] for c in chunks],
-            "retrieved_chunks": chunks,
-            "answer": parsed["answer"],
-            "citations": parsed["citations"],
-            "abstained": parsed["abstained"],
-            "raw": parsed["raw"],
-        }
+            out = {
+                "query": query,
+                "retrieved_chunk_ids": [c["chunk_id"] for c in chunks],
+                "retrieved_chunks": chunks,
+                "answer": parsed["answer"],
+                "citations": parsed["citations"],
+                "abstained": parsed["abstained"],
+                "raw": parsed["raw"],
+            }
+
+            if s is not None:
+                s.set_attribute("chunks.count", len(chunks))
+                s.set_attribute("citations.count", len(parsed["citations"]))
+                s.set_attribute("abstained", parsed["abstained"])
+                s.set_attribute("answer.len", len(parsed["answer"]))
+            return out
 
     def close(self):
         if self.retriever:
