@@ -1,0 +1,53 @@
+{
+    "data": [
+        {
+            "id": "U3Bhbjoy",
+            "name": "generate",
+            "context": {
+                "trace_id": "e0fb7f7b3a7aee5c07cec27f6e12b436",
+                "span_id": "64a4b11f0c6d104b"
+            },
+            "span_kind": "UNKNOWN",
+            "parent_id": null,
+            "start_time": "2026-12-01T05:45:04.943579+00:00",
+            "end_time": "2026-12-01T05:45:49.100613+00:00",
+            "status_code": "UNSET",
+            "status_message": "",
+            "attributes": {
+                "abstained": false,
+                "chunks.count": 5,
+                "answer.len": 821,
+                "citations.count": 3,
+                "k_chunks": 5,
+                "query": "How do you declare a dependency using Depends?"
+            },
+            "events": []
+        },
+        {
+            "id": "U3Bhbjox",
+            "name": "retrieve",
+            "context": {
+                "trace_id": "e0fb7f7b3a7aee5c07cec27f6e12b436",
+                "span_id": "3255bc0b141b4489"
+            },
+            "span_kind": "UNKNOWN",
+            "parent_id": "64a4b11f0c6d104b",
+            "start_time": "2026-12-01T05:45:04.943943+00:00",
+            "end_time": "2026-12-01T05:45:46.585379+00:00",
+            "status_code": "UNSET",
+            "status_message": "",
+            "attributes": {
+                "chunk_ids.final": "fastapi_01650_tutorial_dependencies_index__a2c6107d_0000,fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0002,fastapi_01150_tutorial_dependencies_index__a2c6107d_0001,fastapi_01650_advanced_security_oauth2_scopes__4f25dce1_0003,fastapi_01150_tutorial_dependencies_index__a2c6107d_0002",
+                "chunks.sparse": 20,
+                "chunks.fused": 20,
+                "chunks.final": 5,
+                "chunks.dense": 20,
+                "k_final": 5,
+                "rerank": true,
+                "query": "How do you declare a dependency using Depends?"
+            },
+            "events": []
+        }
+    ],
+    "next_cursor": null
+}
