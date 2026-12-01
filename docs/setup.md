@@ -233,3 +233,44 @@ Expected: `2.15.0+cu134 True`.
 If `apt install cuda-toolkit` fails mid-download, the fallback is `pip3 download --no-deps <pkg>==<ver> -d .` for each missing `nvidia-*` wheel, then `pip3 install --no-deps <wheel>`. Tedious but works. Documented in the git history around 2026-11-29.
 
 **Why not the WSL-Ubuntu repo:** that repo is deprecated and does not carry CUDA Toolkit 13.4+.
+
+---
+
+---
+
+## GitHub PAT scopes (added 2026-12-01)
+
+Pushing commits that touch `.github/workflows/` requires a PAT with `workflow` scope. Without it, GitHub rejects the push with:
+
+```
+refusing to allow a Personal Access Token to create or update workflow
+`.github/workflows/<file>` without `workflow` scope
+```
+
+**Fix for classic PAT:** https://github.com/settings/tokens → edit or regenerate the token → check `workflow` in the scope list.
+
+**Fix for fine-grained PAT:** Repository permissions → Workflows → Read and write.
+
+The credential is pasted on each push; no caching. If you want caching, `git config --global credential.helper store` — but the token lives in plaintext at `~/.git-credentials`.
+
+## WSL2 CUDA memory management (added 2026-12-01)
+
+Running the full CI gate multiple times back-to-back can leave stale Python processes holding CUDA memory. Symptom: the next model load stalls at ~380/391 weights loaded, or fails with CUDA out-of-memory.
+
+**Check:**
+```bash
+nvidia-smi
+```
+
+**If a stale process is holding >500 MB:**
+```bash
+kill -9 <PID>
+nvidia-smi   # verify memory dropped to ~200 MB (baseline WSL2 overhead)
+```
+
+**Prevention:**
+- `src/embedder.py`, `src/reranker.py`, `src/retrieve.py`, `src/generate.py` all call `torch.cuda.empty_cache()` + `torch.cuda.synchronize()` in their `close()` methods
+- `eval/ci_gate.py` calls `_check_gpu_available()` which warns if free VRAM < 3 GB
+- Pre-push hook runs `--retrieval-only` (no reranker, ~1 GB VRAM instead of 2.2 GB) to avoid VRAM pressure during routine pushes
+
+**If the pre-push hook hangs on model loading:** check `nvidia-smi` in another terminal — a previous run's process is likely holding the GPU. Kill it, then `git push --no-verify` and re-run `python3 eval/ci_gate.py --retrieval-only` manually to confirm.

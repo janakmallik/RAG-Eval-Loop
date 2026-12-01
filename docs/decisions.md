@@ -220,3 +220,66 @@ Alternatives: OpenAI, Anthropic, local 3B on RTX 4050. DeepSeek chosen for cost 
 
 ---
 
+## ADR-012: Two-tier CI gate — strict local pre-push + CPU smoke on GitHub Actions
+
+**Date:** 2026-12-01
+**Status:** Accepted
+
+**Context:** The README claims "evaluation closed loop enforced as a CI gate." Implementing this requires deciding *where* the gate runs and *what* it gates on. The full pipeline (BGE-M3 + BGE-reranker-v2-m3 + DeepSeek generation + LLM judge) needs CUDA, ~2.2 GB VRAM, ~$0.01/run, and API keys.
+
+**Options considered:**
+
+| Option | Runtime | Cost | Catches | Requires |
+|---|---|---|---|---|
+| Full pipeline on GitHub Actions | infeasible | — | — | GPU + API keys (unavailable on free tier) |
+| Self-hosted GitHub runner (laptop) | ~5 min | ~$0.01 | Full | Laptop online + `.env` exposed to runner |
+| Local pre-push hook (full) | ~5 min | ~$0.01 | Full | Local GPU only |
+| Local pre-push hook (retrieval only) | ~90s | $0 | Retrieval | Local GPU only |
+| GitHub Actions CPU smoke (BGE-small + RRF) | ~5 min | $0 | Gross retrieval breakage | Nothing extra |
+| **Combined: local retrieval hook + GitHub CPU smoke** | **~90s + remote** | **$0** | **Retrieval + gross breakage** | **Local GPU** |
+
+**Decision:** Two-tier gate.
+
+1. **Local pre-push hook** — runs `eval/ci_gate.py --retrieval-only` before every push to `main`. Checks RRF Recall@5 ≥ 0.85 and RRF+Reranker MRR ≥ 0.50. ~90s, $0 (no API calls). Blocks push on regression.
+
+2. **GitHub Actions smoke** — runs on every PR and push to main. Uses BGE-small (130 MB CPU) instead of BGE-M3 (2.2 GB GPU), no reranker. Checks RRF Recall@5 ≥ 0.50 (loose, because BGE-small is ~15 points below BGE-M3). Catches: broken chunker, empty corpus, broken Qdrant client, gross retrieval failure.
+
+**Full gate (`--full`)** — including generation + judge — runs on demand (`python3 eval/ci_gate.py --full`), not on every push. Cost: ~$0.01. Runtime: ~5 min.
+
+**Why not full gate on every push:** reranker model load + generation + judge = ~5 min + 2.2 GB VRAM. Back-to-back pushes (common during active development) exhaust VRAM faster than it's released on WSL2. Observed: two `--full` runs in quick succession caused a hang during reranker weight loading, which required `kill -9` on a stuck process. Not sustainable as a per-push default.
+
+**Thresholds (`eval/ci_thresholds.yaml`):**
+
+| Metric | Threshold | Baseline | Headroom | Rationale |
+|---|---|---|---|---|
+| RRF Recall@5 | 0.85 | 0.958 | +0.108 | Allows 1-2 question regressions before blocking |
+| RRF+Reranker MRR | 0.50 | 0.561 | +0.061 | Allows 0.06 MRR drop before blocking |
+| Faithfulness (full gate only) | 0.85 | 1.000 | +0.150 | Allows 2 answer degradation |
+| Abstention accuracy (full gate only) | 0.85 | 1.000 | +0.150 | Allows 0 abstention failure |
+
+**Threshold tightening policy:** after every 5 new golden questions added, re-run baseline, raise thresholds to `baseline − 0.05`. Never loosen without an ADR amendment.
+
+**What the gate does NOT catch:**
+- Generation quality regressions below faithfulness 0.85 (judge has κ=0.444 on correctness — too noisy to gate)
+- Subtle multi-hop failures (q007, q010 are already at partial-credit 0.50 — a small regression to 0.40 wouldn't trip the 0.85 average)
+- Prompt-injection attacks (no test for this yet — deferred to Project 3)
+- Out-of-distribution questions (golden set is 15 questions; doesn't cover novel query types)
+
+**Known limitations of this ADR:**
+
+1. **Local gate relies on the developer not bypassing it.** `git push --no-verify` skips the hook. The only discipline is the GitHub smoke gate, which is weaker. A stricter design would require the hook via a server-side gate, but that needs self-hosted runners.
+
+2. **WSL2 VRAM cleanup is imperfect.** Even with `torch.cuda.empty_cache()` in `close()` methods, three back-to-back `--full` runs can leave stale processes. The GPU guard in `ci_gate.py` warns when free VRAM < 3 GB but doesn't block.
+
+3. **Two gates = two failure modes.** A change can pass GitHub's CPU smoke but fail the local gate (or vice versa). The thresholds are not the same (0.50 vs 0.85 for Recall@5) because the models differ. A future version should unify the smoke set or accept divergent thresholds with documentation.
+
+**Consequences:**
+- Fast feedback on every push (~90s) with no API cost
+- Remote regression detection via GitHub for anyone reviewing PRs
+- Full gate available but not on every push — developer decides when
+- Threshold changes require a PR with before/after data in the description
+
+**Token scope requirement:** adding `.github/workflows/*` to the repo requires the GitHub PAT to have `workflow` scope. Classic PAT: check "workflow" in the scope list. Fine-grained PAT: "Workflows" → Read and write. Without it, pushes to `.github/workflows/` are rejected with `refusing to allow a Personal Access Token to create or update workflow`.
+
+---
+

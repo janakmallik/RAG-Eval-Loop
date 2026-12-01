@@ -107,6 +107,33 @@ Response + Trace (Langfuse/Phoenix)
 4. **Qdrant is embedded on-disk** — single-process, not production-grade. Migration to Docker Qdrant container planned for Project 5 (High-Performance Inference Gateway).
 5. **No citation-grounded generation yet.** Retrieval pipeline returns chunks; the LLM layer that consumes them with citation + abstention instructions is not built.
 
+## CI Gate
+
+Two-tier gate. Both must pass. Full pipeline (generation + judge) available on demand.
+
+| Gate | Trigger | Runtime | Cost | Catches |
+|---|---|---|---|---|
+| **Local pre-push hook** | Every push to `main` | ~90s | $0 | Retrieval regressions (RRF Recall@5, RRF+Reranker MRR) |
+| **GitHub Actions smoke** | Every PR + push to main | ~5 min | $0 | Chunker breakage, corpus corruption, gross retrieval failure |
+| **Full eval** (manual) | `python3 eval/ci_gate.py --full` | ~5 min | ~$0.01 | Retrieval + faithfulness + abstention |
+
+**Thresholds** (from `eval/ci_thresholds.yaml`):
+
+| Metric | Threshold | Baseline | Headroom |
+|---|---|---|---|
+| RRF Recall@5 | **0.85** | 0.958 | +0.108 |
+| RRF+Reranker MRR | **0.50** | 0.561 | +0.061 |
+| Faithfulness | **0.85** | 1.000 | +0.150 |
+| Abstention accuracy | **0.85** | 1.000 | +0.150 |
+
+**Bypass:** `git push --no-verify` skips the local hook. Only for known-transient failures — the gate has caught real regressions and the discipline matters.
+
+**Why two tiers:** the full pipeline requires CUDA 13.4 + RTX 4050 GPU + ~2.2 GB VRAM + DeepSeek API key. GitHub-hosted runners have 7 GB RAM, no GPU, no API keys. The local gate runs the real thing; the GitHub gate runs a CPU-optimized smoke (BGE-small instead of BGE-M3, no reranker) that catches "the PR breaks the code path" without needing the full environment.
+
+**Token scope note:** pushing to `.github/workflows/` requires the PAT to have `workflow` scope. See `docs/setup.md` §"GitHub PAT scopes".
+
+Full design in `docs/ci-gate.md` and ADR-012.
+
 ## Failure Replays
 
 Three failure cases with trace evidence and before/after metrics will go here. Two are already in progress:
