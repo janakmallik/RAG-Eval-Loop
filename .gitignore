@@ -8,3 +8,10 @@ Terminal_Log.md
 *.log
 .env.local
 corpus/chunks.jsonl
+PROJECT_IMPLEMENTATION_PROGRESS.md
+test.txt
+test.py
+corpus/embeddings.npy
+corpus/embedding_ids.json
+docker/qdrant_data/
+corpus/*.tmp.npy

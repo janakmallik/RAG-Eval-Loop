@@ -1,0 +1,47 @@
+[
+  {
+    "faithfulness": true,
+    "correctness": "correct",
+    "reason": "The answer correctly explains passing the dependency function to `Depends()` without calling it, and that FastAPI calls it and injects the result, matching the golden answer's semantics.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: correct\nREASON: The answer correctly explains passing the dependency function to `Depends()` without calling it, and that FastAPI calls it and injects the result, matching the golden answer's semantics.",
+    "id": "q001",
+    "swap_faithfulness": true,
+    "swap_flipped": false
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly notes no built-in config and covers workarounds, but it omits the golden point that defining the task as `async def` and passing it to `add_task()` makes FastAPI run it on the event loop (async) rather than synchronously.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly notes no built-in config and covers workarounds, but it omits the golden point that defining the task as `async def` and passing it to `add_task()` makes FastAPI run it on the event loop (async) rather than synchronously.",
+    "id": "q002",
+    "swap_faithfulness": true,
+    "swap_flipped": false
+  },
+  {
+    "faithfulness": true,
+    "correctness": "wrong",
+    "reason": "The answer states a TypeError is thrown, while the golden answer says no error is raised at the add_task() call and the function fails silently, so the answer contradicts the golden answer's core point.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: wrong\nREASON: The answer states a TypeError is thrown, while the golden answer says no error is raised at the add_task() call and the function fails silently, so the answer contradicts the golden answer's core point.",
+    "id": "q005",
+    "swap_faithfulness": true,
+    "swap_flipped": false
+  },
+  {
+    "faithfulness": true,
+    "correctness": null,
+    "reason": "The answer accurately states that the chunks contain no information about a default WebSocket connection limit, which is true of the retrieved content.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: skip\nREASON: The answer accurately states that the chunks contain no information about a default WebSocket connection limit, which is true of the retrieved content.",
+    "id": "q011",
+    "swap_faithfulness": true,
+    "swap_flipped": false
+  },
+  {
+    "faithfulness": true,
+    "correctness": null,
+    "reason": "The answer accurately states that the chunks lack any information on retrying database queries with exponential backoff, which is a faithful characterization of the retrieved content.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: skip\nREASON: The answer accurately states that the chunks lack any information on retrying database queries with exponential backoff, which is a faithful characterization of the retrieved content.",
+    "id": "q012",
+    "swap_faithfulness": true,
+    "swap_flipped": false
+  }
+]

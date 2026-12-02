@@ -1,0 +1,107 @@
+[
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly explains passing a function to Depends() without calling it and FastAPI's injection behavior, but it omits the golden answer's key syntax of using Depends as a default parameter value in the path operation function signature.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly explains passing a function to Depends() without calling it and FastAPI's injection behavior, but it omits the golden answer's key syntax of using Depends as a default parameter value in the path operation function signature.",
+    "id": "q001"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly notes FastAPI handles async and sync task functions and cites workarounds, but it omits the golden answer's key point that defining the task with `async def` and passing it to `add_task()` makes it run on the async event loop.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly notes FastAPI handles async and sync task functions and cites workarounds, but it omits the golden answer's key point that defining the task with `async def` and passing it to `add_task()` makes it run on the async event loop.",
+    "id": "q002"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly explains the post-yield timing issue and the scope=\"function\" opt-in, but the golden answer frames it as a 0.118 regression with the workaround of adding tasks in the path operation, which the answer does not mention.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly explains the post-yield timing issue and the scope=\"function\" opt-in, but the golden answer frames it as a 0.118 regression with the workaround of adding tasks in the path operation, which the answer does not mention.",
+    "id": "q003"
+  },
+  {
+    "faithfulness": true,
+    "correctness": null,
+    "reason": "The answer correctly states that the chunks contain no information about configuring a global timeout for dependencies, which is accurate since the chunks only discuss dependency injection patterns, not timeouts.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: skip\nREASON: The answer correctly states that the chunks contain no information about configuring a global timeout for dependencies, which is accurate since the chunks only discuss dependency injection patterns, not timeouts.",
+    "id": "q004"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly states the TypeError from the discussion chunk but omits the golden's key points that the error occurs at background execution time (not the call site) and surfaces only in server logs after the client already received the response.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly states the TypeError from the discussion chunk but omits the golden's key points that the error occurs at background execution time (not the call site) and surfaces only in server logs after the client already received the response.",
+    "id": "q005"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly explains the yield-based context manager and cleanup timing, but it does not address what happens if the session isn't closed (connection leak/pool exhaustion), which is the core of the golden answer.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly explains the yield-based context manager and cleanup timing, but it does not address what happens if the session isn't closed (connection leak/pool exhaustion), which is the core of the golden answer.",
+    "id": "q006"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly notes the chunks don't cover the request-validation status code, but it fails to provide the golden answer's 422 and non-execution facts.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly notes the chunks don't cover the request-validation status code, but it fails to provide the golden answer's 422 and non-execution facts.",
+    "id": "q007"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "correct",
+    "reason": "The answer accurately reflects the chunks, stating exceptions pass to dependencies with yield, should be re-raised, and otherwise result in a 500 error with no server logs, matching the golden answer's points about propagation to exception handlers and 500 errors.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: correct\nREASON: The answer accurately reflects the chunks, stating exceptions pass to dependencies with yield, should be re-raised, and otherwise result in a 500 error with no server logs, matching the golden answer's points about propagation to exception handlers and 500 errors.",
+    "id": "q008"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "correct",
+    "reason": "The answer correctly states dependencies can have sub-dependencies forming arbitrarily deep trees, notes Depends/Security declaration, and covers per-request caching with use_cache=False, matching the golden answer's key points.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: correct\nREASON: The answer correctly states dependencies can have sub-dependencies forming arbitrarily deep trees, notes Depends/Security declaration, and covers per-request caching with use_cache=False, matching the golden answer's key points.",
+    "id": "q009"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly states the path operation doesn't run and the client gets the HTTP error response, but it omits the golden answer's point that cleanup code after yield still runs in yield dependencies.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly states the path operation doesn't run and the client gets the HTTP error response, but it omits the golden answer's point that cleanup code after yield still runs in yield dependencies.",
+    "id": "q010"
+  },
+  {
+    "faithfulness": true,
+    "correctness": null,
+    "reason": "The answer accurately states that the chunks contain no information about a default WebSocket connection limit, which is true of the retrieved content.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: skip\nREASON: The answer accurately states that the chunks contain no information about a default WebSocket connection limit, which is true of the retrieved content.",
+    "id": "q011"
+  },
+  {
+    "faithfulness": true,
+    "correctness": null,
+    "reason": "The answer accurately states that the chunks lack any information on retrying database queries with exponential backoff, which is true of the retrieved content.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: skip\nREASON: The answer accurately states that the chunks lack any information on retrying database queries with exponential backoff, which is true of the retrieved content.",
+    "id": "q012"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly identifies httpx as the required library and covers TestClient usage details, but it omits the key step of importing TestClient from fastapi.testclient and instantiating `client = TestClient(app)`.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly identifies httpx as the required library and covers TestClient usage details, but it omits the key step of importing TestClient from fastapi.testclient and instantiating `client = TestClient(app)`.",
+    "id": "q013"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly describes validation, documentation, and filtering, but states response_model takes priority over the return annotation, whereas the golden answer says the return type annotation can override it.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly describes validation, documentation, and filtering, but states response_model takes priority over the return annotation, whereas the golden answer says the return type annotation can override it.",
+    "id": "q014"
+  },
+  {
+    "faithfulness": true,
+    "correctness": "partial",
+    "reason": "The answer correctly covers form encoding, the `Form` parameter, and the `python-multipart` dependency, but it omits the golden answer's point that JSON bodies use Pydantic models with no extra dependency.",
+    "raw": "FAITHFULNESS: yes\nCORRECTNESS: partial\nREASON: The answer correctly covers form encoding, the `Form` parameter, and the `python-multipart` dependency, but it omits the golden answer's point that JSON bodies use Pydantic models with no extra dependency.",
+    "id": "q015"
+  }
+]
