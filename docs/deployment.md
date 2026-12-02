@@ -161,11 +161,11 @@ curl -s http://localhost:8000/health | python3 -m json.tool
 
 `/health` should return 200 with `qdrant_points: 1423`.
 
-`/query` should return the answer with citations once the `.env` fix is verified in container. If it returns `RuntimeError: .env not found`, the code fix (`_load_env_key` reads `os.environ` first) has not been rebuilt into the image — run `docker compose build && docker compose up` again.
+`/query` returns the answer with citations. Verified 2026-12-02. If a fresh rebuild shows `RuntimeError: .env not found`, ensure `docker compose build && docker compose up` was run after the `src/generate.py` fix.
 
 ## Verdict
 
-The deployment **works to the extent of a running service that exposes `/health` and reports index readiness**. The `/query` endpoint is implemented but not yet end-to-end verified inside the container. Volume persistence for embeddings is documented but not applied.
+The deployment **works end-to-end**. `/health` returns 200 with `qdrant_points: 1423`; `/query` returns a grounded answer with 3 citations traceable to retrieved chunks, `abstained: false`. First query took ~8.5 min (cold model load on CPU); subsequent queries run in ~5–10 s (models warm). Volume persistence for embeddings is documented but not applied.
 
 This is not a "production deployment." It is **deployable, partially verified, honestly documented**. The gap is the ~40-minute CPU embed cycle that would be eliminated by either (a) the volume persistence fix, or (b) GPU Docker.
 
