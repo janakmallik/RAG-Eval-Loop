@@ -277,12 +277,12 @@ nvidia-smi   # verify memory dropped to ~200 MB (baseline WSL2 overhead)
 
 ## CI smoke environment variables (added 2026-12-02)
 
-The GitHub Actions workflow (`\.github/workflows/rag-eval.yml`) runs a CPU-only smoke test. It uses these env vars:
+The GitHub Actions workflow (`.github/workflows/rag-eval.yml`) runs a CPU-only smoke test. It uses these env vars:
 
 | Var | Value | Effect |
 |---|---|---|
 | `EMBED_MODEL` | `BAAI/bge-small-en-v1.5` | Override BGE-M3 for speed (130 MB vs 2.2 GB) |
-| `EMBED_DIM` | `384` | Must match the model's output dim (BGE-small = 384, BGE-M3 = 1024) |
+| `EMBED_DIM` | `384` | Must match model output dim (BGE-small = 384, BGE-M3 = 1024) |
 | `CI_MODE` | `smoke` | Skip reranker in `eval/run_eval.py` (CPU reranker too slow) |
 
 Set together for local CI simulation:
@@ -294,11 +294,13 @@ CI_MODE=smoke EMBED_MODEL=BAAI/bge-small-en-v1.5 EMBED_DIM=384 \
   python3 eval/run_eval.py --quiet --output /tmp/test_ci.json
 ```
 
-After local CI simulation, restore your real index:
+**Warning:** this overwrites your local Qdrant index with 384-dim vectors. After CI simulation, restore the real index:
 
 ```bash
 python3 src/embed.py --force   # back to BGE-M3, 1024-dim
 ```
+
+If you want to avoid clobbering, the `QDRANT_PATH` env var can isolate the CI index — currently the `src/indexer.py` only reads the config constant, so isolation requires either editing config or running CI simulation in Docker.
 
 ---
 

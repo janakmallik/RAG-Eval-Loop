@@ -386,7 +386,7 @@ GPU serving is **Project 5's scope** (High-Performance Inference Gateway, vLLM).
 **Date:** 2026-12-02
 **Status:** Accepted
 
-**Context:** The GitHub Actions smoke workflow originally attempted to run the full pipeline on CPU. Empirically: BGE-M3 embed took ~48 min on CPU, and the 2.2 GB reranker would add another ~15 min on top — both exceeded the 15-minute job timeout. The workflow failed with `src/embed.py: not found` in earlier runs (source files not committed), then timed out once they were.
+**Context:** The GitHub Actions smoke workflow originally attempted to run the full pipeline on CPU. Empirically: BGE-M3 embed took ~48 min on CPU, and the 2.2 GB reranker would add another ~15 min — both exceeded the 15-minute job timeout. The workflow failed with `src/embed.py: not found` in earlier runs (source files not committed), then timed out once they were.
 
 **Decision:** Add three env-var overrides read by the code:
 - `EMBED_MODEL` — swap BGE-M3 for BGE-small (130 MB, ~13× faster on CPU)
@@ -395,13 +395,13 @@ GPU serving is **Project 5's scope** (High-Performance Inference Gateway, vLLM).
 
 The GitHub gate now checks dense / BM25 / RRF recall@5 against a 0.50 threshold — good enough to catch "chunker broke" or "golden set corrupted" regressions, which is what the smoke gate is for. The strict gate (reranker MRR, faithfulness) remains the local pre-push hook.
 
-**Trade-off:** CI cannot detect reranker-specific regressions. This is accepted: the reranker is a ~2 GB model that requires ~5 min per run on CPU, and the local gate catches it in 90s on GPU. The CI gate's job is "obvious breakage", not "subtle regressions" — that was already documented in ADR-012.
+**Trade-off:** CI cannot detect reranker-specific regressions. Accepted: the reranker is a ~2 GB model that takes ~5 min per run on CPU; the local gate catches it in 90s on GPU. The CI gate's job is "obvious breakage", not "subtle regressions" (already documented in ADR-012).
 
 **Consequences:**
 - GitHub workflow runs in ~3–4 min instead of timing out at 15
-- CI passes/fails on `Recall@5 ≥ 0.50` (BGE-small baseline is ~0.55–0.60, so the threshold leaves some headroom)
+- CI passes/fails on `Recall@5 ≥ 0.50` (BGE-small baseline ~0.55–0.60, leaves headroom)
 - Local pre-push hook continues to gate on the full pipeline with BGE-M3 + reranker
-- Future: if GitHub provides GPU runners (or a self-hosted GPU runner is set up), the smoke mode becomes optional
+- Future: if GPU runners become available, the smoke mode becomes optional
 
 ---
 

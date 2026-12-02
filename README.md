@@ -1,10 +1,11 @@
 # RAG-Eval-Loop
 
+[![RAG Eval Gate](https://github.com/janakmallik/RAG-Eval-Loop/actions/workflows/rag-eval.yml/badge.svg)](https://github.com/janakmallik/RAG-Eval-Loop/actions/workflows/rag-eval.yml)
+
 A production-grade hybrid RAG system over FastAPI documentation and GitHub Discussions, with an evaluation closed loop enforced as a CI gate.
 
 **Status:** In development — Week 1. Corpus, chunking, embedding, and retrieval stages complete. Evaluation harness next.
 
-[![RAG Eval Gate](https://github.com/janakmallik/RAG-Eval-Loop/actions/workflows/rag-eval.yml/badge.svg)](https://github.com/janakmallik/RAG-Eval-Loop/actions/workflows/rag-eval.yml)
 ---
 
 ## Problem
