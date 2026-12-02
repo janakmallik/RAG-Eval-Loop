@@ -21,6 +21,7 @@ Metric definitions:
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -83,6 +84,11 @@ CONFIGS = [
     ("RRF + Reranker", run_rrf_rerank),
 ]
 
+# CI smoke mode: skip the reranker (CPU reranker is too slow for CI).
+# Drops RRF+Reranker from CONFIGS, so CI gates only on dense/BM25/RRF.
+if os.environ.get("CI_MODE") == "smoke":
+    CONFIGS = [c for c in CONFIGS if c[0] != "RRF + Reranker"]
+
 
 # ---- Main ----
 
@@ -101,8 +107,9 @@ def main(output: Path | None = None, quiet: bool = False) -> int:
     )
 
     print("[eval] initializing retriever...", file=sys.stderr)
-    retriever = Retriever(use_reranker=True)
-    print("[eval] retriever ready", file=sys.stderr)
+    needs_reranker = any(name == "RRF + Reranker" for name, _ in CONFIGS)
+    retriever = Retriever(use_reranker=needs_reranker)
+    print(f"[eval] retriever ready (reranker={needs_reranker})", file=sys.stderr)
 
     # results[config_name][qid] = {"retrieved": [...], "recall@5": f, "recall@10": f, "rr": f}
     results: dict[str, dict] = {name: {} for name, _ in CONFIGS}
