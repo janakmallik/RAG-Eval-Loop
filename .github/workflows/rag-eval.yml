@@ -22,10 +22,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -58,6 +58,7 @@ jobs:
           # BGE-small-en-v1.5 is 130 MB and CPU-fast; recalls are lower than
           # BGE-M3 but the gate is delta-based (regression), not absolute.
           echo "EMBED_MODEL=BAAI/bge-small-en-v1.5" >> $GITHUB_ENV
+          echo "EMBED_DIM=384" >> $GITHUB_ENV
           echo "CI_MODE=smoke" >> $GITHUB_ENV
 
       - name: Embed + index
@@ -84,7 +85,7 @@ jobs:
 
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: retrieval-results
           path: eval/results_retrieval_smoke.json

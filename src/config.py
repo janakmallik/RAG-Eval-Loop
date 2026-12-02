@@ -3,6 +3,7 @@
 All magic numbers live here so modules stay clean.
 """
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ QDRANT_PATH = ROOT / "docker" / "qdrant_data"
 
 # ---- BGE-M3 model ----
 MODEL_NAME = "BAAI/bge-m3"
-EMBED_DIM = 1024
+EMBED_DIM = int(os.environ.get("EMBED_DIM", "1024"))
 USE_FP16 = True
 MAX_LENGTH = 512
 BATCH_SIZE = 16

@@ -4,12 +4,16 @@ Loads the model once on first use, then encodes batches on GPU (fp16).
 Used by both indexing (docs) and retrieval (queries). Same weights.
 """
 
+import os
 import sys
 from typing import Iterable
 
 import numpy as np
 
 from config import BATCH_SIZE, MAX_LENGTH, MODEL_NAME, USE_FP16
+
+# Allow override via EMBED_MODEL env var (used by CI to swap BGE-M3 -> BGE-small).
+MODEL_NAME = os.environ.get("EMBED_MODEL", MODEL_NAME)
 
 
 class Embedder:
