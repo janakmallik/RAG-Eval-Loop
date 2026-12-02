@@ -236,8 +236,6 @@ If `apt install cuda-toolkit` fails mid-download, the fallback is `pip3 download
 
 ---
 
----
-
 ## GitHub PAT scopes (added 2026-12-01)
 
 Pushing commits that touch `.github/workflows/` requires a PAT with `workflow` scope. Without it, GitHub rejects the push with:
@@ -274,3 +272,34 @@ nvidia-smi   # verify memory dropped to ~200 MB (baseline WSL2 overhead)
 - Pre-push hook runs `--retrieval-only` (no reranker, ~1 GB VRAM instead of 2.2 GB) to avoid VRAM pressure during routine pushes
 
 **If the pre-push hook hangs on model loading:** check `nvidia-smi` in another terminal — a previous run's process is likely holding the GPU. Kill it, then `git push --no-verify` and re-run `python3 eval/ci_gate.py --retrieval-only` manually to confirm.
+
+---
+
+## CI smoke environment variables (added 2026-12-02)
+
+The GitHub Actions workflow (`\.github/workflows/rag-eval.yml`) runs a CPU-only smoke test. It uses these env vars:
+
+| Var | Value | Effect |
+|---|---|---|
+| `EMBED_MODEL` | `BAAI/bge-small-en-v1.5` | Override BGE-M3 for speed (130 MB vs 2.2 GB) |
+| `EMBED_DIM` | `384` | Must match the model's output dim (BGE-small = 384, BGE-M3 = 1024) |
+| `CI_MODE` | `smoke` | Skip reranker in `eval/run_eval.py` (CPU reranker too slow) |
+
+Set together for local CI simulation:
+
+```bash
+CI_MODE=smoke EMBED_MODEL=BAAI/bge-small-en-v1.5 EMBED_DIM=384 \
+  python3 src/embed.py --force
+CI_MODE=smoke EMBED_MODEL=BAAI/bge-small-en-v1.5 EMBED_DIM=384 \
+  python3 eval/run_eval.py --quiet --output /tmp/test_ci.json
+```
+
+After local CI simulation, restore your real index:
+
+```bash
+python3 src/embed.py --force   # back to BGE-M3, 1024-dim
+```
+
+---
+
+

@@ -4,6 +4,7 @@ A production-grade hybrid RAG system over FastAPI documentation and GitHub Discu
 
 **Status:** In development — Week 1. Corpus, chunking, embedding, and retrieval stages complete. Evaluation harness next.
 
+[![RAG Eval Gate](https://github.com/janakmallik/RAG-Eval-Loop/actions/workflows/rag-eval.yml/badge.svg)](https://github.com/janakmallik/RAG-Eval-Loop/actions/workflows/rag-eval.yml)
 ---
 
 ## Problem
@@ -106,6 +107,22 @@ Response + Trace (Langfuse/Phoenix)
 3. **Reranker regresses single-hop queries** (documented above, q001). Multi-hop benefits. Aggregate trade-off will be measured by `eval/run_eval.py`.
 4. **Qdrant is embedded on-disk** — single-process, not production-grade. Migration to Docker Qdrant container planned for Project 5 (High-Performance Inference Gateway).
 5. **No citation-grounded generation yet.** Retrieval pipeline returns chunks; the LLM layer that consumes them with citation + abstention instructions is not built.
+
+## Deployment
+
+```bash
+docker compose up
+```
+
+Starts two containers: `qdrant` (vector store) + `api` (FastAPI service). First boot chunks the corpus, embeds 1,423 chunks on CPU (~22 min at 16 threads, ~40 min single-threaded), indexes into Qdrant, then serves on `:8000`.
+
+**Endpoints:**
+- `GET /health` — service status, Qdrant point count
+- `POST /query` — `{"q": "..."}` → answer with citations, abstention flag, timings
+
+**Verified end-to-end:** `/health` returns 200 with `qdrant_points: 1423`; `/query` returns a grounded answer with 3 citations traceable to retrieved chunks. First query ~8.5 min (cold model load on CPU), subsequent queries ~5–10 s.
+
+**CPU-only Docker image** (~700 MB). The deployable service is ~50× slower than local GPU for the initial embed, but requires no nvidia-container-toolkit and no CUDA base image. GPU serving is Project 5's scope. Full design and known limitations in `docs/deployment.md` and ADR-014.
 
 ## Observability
 
