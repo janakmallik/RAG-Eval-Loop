@@ -1,0 +1,45 @@
+# Human labels for LLM-judge calibration.
+#
+# After running `python3 eval/generate.py`, pick ~25 (question, answer) pairs,
+# read each answer yourself, and fill in your judgment.
+# Then run `python3 eval/judge.py --calibrate` — Cohen's kappa will be computed
+# against your labels.
+#
+# Faithfulness:
+#   yes  = every claim in the answer is traceable to a retrieved chunk
+#   no   = at least one claim goes beyond the chunks
+#
+# Correctness:
+#   correct = semantically agrees with golden_answer
+#   partial = covers some but not all
+#   wrong   = contradicts or misses the point
+#   skip    = unanswerable question (no golden)
+
+# Human labels for LLM-judge calibration (5-pair sample).
+# Calibration is indicative only at n=5; expand to 25+ before trusting κ.
+
+labels:
+  - id: q001
+    faithfulness: yes
+    correctness: correct
+    note: "Answer cites dependencies_index_0002, describes Depends(func) correctly."
+
+  - id: q002
+    faithfulness: yes
+    correctness: correct
+    note: "Answer covers async/sync handling and workarounds; matches golden."
+
+  - id: q005
+    faithfulness: yes
+    correctness: correct
+    note: "Answer accurately quotes the UPD section of discussion_12775."
+
+  - id: q011
+    faithfulness: yes
+    correctness: skip
+    note: "Unanswerable. Clean abstention."
+
+  - id: q012
+    faithfulness: yes
+    correctness: skip
+    note: "Unanswerable. Clean abstention."
