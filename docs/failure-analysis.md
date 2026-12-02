@@ -30,6 +30,7 @@ This is the most important doc in the project. The signal here is not "the syste
 
 **Status:** deferred. Not implemented. The trade-off between top-k 5 vs 8 is one of the required experiments for the README, planned for a follow-up iteration.
 
+**Trace evidence:** Run `TRACING_ENABLED=1 python3 src/generate.py "If a client sends an invalid value to a Pydantic-typed endpoint..."` with Phoenix running. In the `retrieve` span, `chunk_ids.final` shows `response_model_0001` **missing** from the top-5 (it is at rank 8 pre-rerank). <!-- Screenshot: `docs/screenshots/trace-q007-retrieval.png`. -->
 ---
 
 ## Story 2 — RRF fusion loses q010's second evidence chunk
@@ -80,6 +81,7 @@ This is the most important doc in the project. The signal here is not "the syste
 
 **Decision:** do not modify the abstention prompt. Do not relax the abstention rule. Fix retrieval (Story 1) instead — when the second chunk enters top-5, q007 will generate correctly.
 
+**Trace evidence:** Same trace as Story 1. The `generate` span has `abstained=true`, `chunks.count=5`, and the answer field shows `INSUFFICIENT_CONTEXT`. This confirms the abstention is downstream of the retrieval miss — not a generation failure.
 ---
 
 ## Story 4 — Golden-set error caught by the model (q005)

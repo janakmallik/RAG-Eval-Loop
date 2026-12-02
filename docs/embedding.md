@@ -29,6 +29,9 @@ Query time: encode the query with the same BGE-M3 model, search Qdrant, return c
 
 **Decision:** BGE-M3. The 1.7-point gap vs Cohere is noise on FastAPI docs Q&A. Local means re-chunk experiments don't burn quota, and no SSL failure mode (which cost 3+ hours during setup).
 
+MTEB Score: A score that tells you how good an embedding model is at understanding the meaning of text and finding related information.
+
+MTEB (Massive Text Embedding Benchmark) is a benchmark suite that evaluates embedding models across multiple NLP tasks, including semantic search, clustering, classification, and retrieval.
 ---
 
 ## Module layout
@@ -65,9 +68,9 @@ UPSERT_BATCH = 100
 
 **Embedded on-disk** (`QdrantClient(path="docker/qdrant_data/")`). No Docker container, no network. Data persists across process restarts.
 
-**Why not remote:** Docker Compose for Qdrant adds a dependency and a start step. For Project 1, embedded is sufficient. When Project 5 wraps this later, change `QdrantClient(path=...)` → `QdrantClient(url=...)` — one line, zero other code changes.
+**Why not remote:** Docker Compose for Qdrant adds a dependency and a start step. For Project 1, embedded is sufficient. When Project 5 (not yet started) wraps this later, change `QdrantClient(path=...)` → `QdrantClient(url=...)` — one line, zero other code changes.
 
-**Trade-off:** embedded mode holds a file lock — only one process can use the collection at a time. Fine for evaluation. Not fine for a live API. Documented as a Project 5 migration item.
+**Trade-off:** embedded mode holds a file lock — only one process can use the collection at a time. Fine for evaluation. Not fine for a live API. Documented as a Project 5 (not yet started) migration item.
 
 ---
 
@@ -138,7 +141,7 @@ Query smoke test (`eval/query_smoke.py "How do you declare a dependency in FastA
 ## Known limitations
 
 1. **Fence-soup contamination:** v1 chunking (see `docs/chunking.md`) embeds tab-block fence markers as part of chunk text. Retrieval still works because the heading prefix carries the signal, but embedding quality on tab-heavy docs is degraded. Fix in `chunking_v2`.
-2. **Single-process Qdrant:** embedded mode locks the data directory. Any concurrent read from another process fails. Fix by migrating to Qdrant container (Project 5).
+2. **Single-process Qdrant:** embedded mode locks the data directory. Any concurrent read from another process fails. Fix by migrating to Qdrant container (Project 5 (not yet started)).
 3. **No sparse embedding:** BGE-M3 supports sparse out-of-the-box, but v1 uses `rank_bm25` for sparse (matches the project outline). BGE-M3 sparse is available if BM25 proves insufficient.
 
 ---
@@ -171,6 +174,38 @@ Expected: top-1 chunk_id contains `dependencies` in the heading, score > 0.70.
 ## What's next
 
 `src/retrieve.py` — dense (Qdrant, already working) + sparse (`rank_bm25`) + RRF fusion (k=60) + `bge-reranker-v2-m3`. The tight 0.73→0.71 band above is the metric this layer is designed to fix.
+
+## Retrieval smoke test (post-`src/retrieve.py`)
+
+Ran `eval/retrieve_smoke.py` on three golden questions (q001 single-hop, q010 multi-hop, q004 unanswerable) against four configs.
+
+**q001 — single-hop "How do you declare a dependency using Depends?"**
+
+| Config | Top-1 chunk | Score |
+|---|---|---|
+| Dense-only | `dependencies_index_0004` ✓ correct | 0.73 |
+| BM25 | `dependencies_index_0002` ✓ correct | 28.98 |
+| RRF | `dependencies_index_0002` ✓ correct | 0.0315 |
+| RRF + reranker | `oauth2_scopes_0003` ✗ **regression** | 0.97 |
+
+**Observation:** the reranker *breaks* q001. `oauth2-scopes.md` discusses `Depends` extensively in prose; the cross-encoder scores it higher than the tutorial chunk that actually *teaches* `Depends()`. The correct chunk falls from rank 1 to rank 5. This is a genuine failure mode, to be measured and reported in the failure-analysis section.
+
+**q010 — multi-hop "If a dependency raises HTTPException, does the path operation execute?"**
+
+| Config | Correct chunk at top-5? |
+|---|---|
+| Dense-only | only 1 of 2 (release_notes) |
+| BM25 | only 1 of 2 (handling_errors) |
+| RRF | both, at #2, #3, #4 |
+| RRF + reranker | both, at #1, #3, #4 ✓ best |
+
+**Observation:** reranker *helps* on multi-hop — cross-chunk evidence becomes visible in top-4.
+
+**q004 — unanswerable "global timeout for all dependencies"**
+
+All configs return *something* — retrieval always returns top-k. This is expected; abstention lives in generation, not retrieval. q004 is a generation-layer test, not a retrieval-layer test.
+
+**Conclusion:** reranker improves multi-hop, regresses single-hop on this corpus. Aggregate numbers from `eval/run_eval.py` will tell us whether the net effect is positive.
 
 ---
 

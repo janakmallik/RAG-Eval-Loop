@@ -15,3 +15,4 @@ corpus/embeddings.npy
 corpus/embedding_ids.json
 docker/qdrant_data/
 corpus/*.tmp.npy
+eval/results_retrieval.json

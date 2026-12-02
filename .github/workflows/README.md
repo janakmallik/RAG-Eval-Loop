@@ -27,6 +27,9 @@ None of this is available on GitHub-hosted runners (7 GB RAM, no GPU, no persist
 | Judge calibration | ✗ (needs API key) | — |
 
 Runs in ~5 minutes on GitHub's free tier.
+**CI smoke mode (`CI_MODE=smoke`):** `eval/run_eval.py` removes the `RRF + Reranker` config from `CONFIGS` and instantiates the retriever with `use_reranker=False`. That cuts CPU runtime from ~15 min (reranker bottleneck) to ~3–4 min. The gate therefore checks only `dense`, `BM25`, and `RRF` — the reranker is a local-only metric. See ADR-015 for the trade-off.
+
+The workflow also overrides the embedding model via `EMBED_MODEL=BAAI/bge-small-en-v1.5` and `EMBED_DIM=384`. BGE-M3 (1024-dim, 2.2 GB) is too slow and too large to download on a fresh CI runner; BGE-small (384-dim, 130 MB) is ~13× faster on CPU. Recall numbers are lower than local BGE-M3 — the threshold (0.50) reflects that.
 
 ## What runs locally (pre-push hook)
 
